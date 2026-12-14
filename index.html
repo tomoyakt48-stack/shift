@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>シフト</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* スタッフ用（LINEの中で開くスマホ画面） */
+:root{--bg:#fff;--ink:#1b1c20;--sub:#5d6270;--line:#e1e3e8;--soft:#f4f5f7;--acc:#2F7D5B;--blue:#1f3fd8;--red:#c40000;--amber:#8f6300;--ok:#2f7d32;--tk:#f8d8d8;--kk:#e9ece6}
+body[data-p=view]{--acc:#22507A}body[data-p=info]{--acc:#B05E1F}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "BIZ UDPGothic",system-ui,sans-serif;-webkit-text-size-adjust:100%;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+html[lang=zh-CN] body{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+html[lang=vi] body,html[lang=tl] body,html[lang=en] body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif}
+button,a.btn{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px 10px;max-width:640px;margin:0 auto}
+.hd small{display:block;color:var(--sub);font-size:12px;line-height:1.3}.hd b{font-size:20px;line-height:1.25}
+.lg{position:relative;flex:none}.lgb{height:38px;padding:0 12px;border:1px solid var(--line);border-radius:19px;background:var(--soft);font-size:14px;font-weight:700;white-space:nowrap}
+.lgm{position:absolute;right:0;top:44px;z-index:30;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgb(0 0 0/.16);display:grid;min-width:170px;overflow:hidden}
+.lgm button{height:48px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:0 16px;font-size:16px}.lgm button:last-child{border-bottom:0}.lgm button[aria-pressed=true]{font-weight:700;background:var(--soft)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:10;max-width:640px;margin:0 auto}
+.tabs button{height:50px;border:0;background:none;font-weight:700;font-size:15px;color:var(--sub);border-bottom:3px solid transparent;padding:0 4px;line-height:1.15}
+.tabs button:nth-child(1){--a:#2F7D5B}.tabs button:nth-child(2){--a:#22507A}.tabs button:nth-child(3){--a:#B05E1F}
+.tabs button[aria-pressed=true]{color:var(--a);border-color:var(--a)}
+.pad{padding:6px 14px 10px;max-width:640px;margin:0 auto}
+h2{font-size:21px;margin:10px 0 8px;line-height:1.3}h3{font-size:16px;margin:18px 0 6px}
+.load{text-align:center;color:var(--sub);padding:60px 0}
+.note{font-size:13px;color:var(--sub);margin:8px 0}.note.sm{font-size:12px;text-align:right}
+.box{background:var(--soft);border-radius:12px;padding:12px 14px;margin:10px 14px}.pad .box{margin:10px 0}.box p{margin:0}
+.box.err{border:2px solid var(--red);text-align:center}.box.err p{margin-bottom:10px}
+.box.friend{background:#e7f5ec;display:flex;gap:10px;align-items:center;justify-content:space-between;max-width:612px}.box.friend p{font-size:14px}
+.box.muted{color:var(--sub)}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:16px;padding:13px 10px;margin:10px 0}
+.btn.big{font-size:18px;padding:15px 10px}.btn.sub{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.btn.g{background:#fff;color:#1a73e8;border:2px solid #1a73e8}
+.btn.sm{width:auto;flex:none;padding:9px 14px;margin:0;font-size:14px}.btn:disabled{opacity:.55}
+.names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.nmb{min-height:58px;border:0;border-radius:12px;background:var(--c);color:#1a1a1a;font-weight:700;font-size:17px;line-height:1.2}
+.nmb small{display:block;font-size:11px;font-weight:400}.nmb:disabled{opacity:.38;cursor:default}
+.ov{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.45);display:flex;align-items:center;justify-content:center;padding:20px}
+.dlg{background:var(--bg);border-radius:16px;padding:20px;width:100%;max-width:360px}.dlg p{font-size:18px;font-weight:700;margin:0 0 8px;text-align:center}
+.dl{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#e7f5ec;border-radius:12px;padding:10px 14px;margin:6px 0}
+.dl b{font-size:16px}.dl span{font-weight:700;color:var(--acc);white-space:nowrap}.dl.soon{background:#fff3d6}.dl.soon span{color:var(--amber)}.dl.over{background:var(--soft)}
+.st{font-size:13px;color:var(--sub);margin:6px 0}.st.ok{color:var(--ok);font-weight:700}
+.hint{font-size:15px;font-weight:700;margin:12px 0 6px}
+.gh,.gr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.gh{margin-top:6px}.gh span{text-align:center;font-size:12px;font-weight:700;color:var(--sub)}.gh .sun{color:var(--red)}.gh .sat{color:var(--blue)}
+.gr{margin-top:4px}
+.gc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:3px 0;line-height:1.1;text-align:center}
+.gc b{font-size:18px}.gc b.sun{color:var(--red)}.gc b.sat{color:var(--blue)}.gc small{font-size:10px;color:var(--sub);margin-top:2px;max-width:100%;overflow:hidden;white-space:nowrap}
+.gc i{position:absolute;top:2px;right:2px;font-style:normal;font-size:10px;font-weight:700;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:#ffe3a3;color:#5c3f00;text-align:center;padding:0 3px}
+.gc.out{border:0;background:none;min-height:0}
+.gc.cz{background:var(--tk);border-color:transparent}.gc.cz b,.gc.cz small{color:#a32d2d}
+.gc.on{background:var(--acc);border-color:var(--acc)}.gc.on b,.gc.on b.sun,.gc.on b.sat{color:#fff}.gc.on small{color:#e6fff0}
+.gc.on::after{content:"✓";position:absolute;left:4px;top:2px;color:#fff;font-size:11px;font-weight:700}
+.gc.td{box-shadow:0 0 0 2px var(--blue)}.gc:disabled{opacity:.62;cursor:default}.gc.on:disabled{opacity:.9}
+.pk{font-size:14px;margin:12px 0 4px}
+.ml{display:block;font-size:14px;font-weight:700;margin:12px 0 0}.ml textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.done{background:#e7f5ec;color:var(--ok);font-weight:700;border-radius:10px;padding:10px 12px;text-align:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:8px 0}
+.seg button{height:42px;border:0;background:none;font-weight:700}.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+.mons{display:flex;gap:6px;overflow-x:auto;margin:8px 0 4px;padding-bottom:2px}
+.mons button{flex:none;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:18px;background:var(--soft);font-weight:700;font-size:14px}.mons button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.today{display:flex;justify-content:space-between;align-items:center;border:2px solid var(--ink);border-radius:12px;padding:10px 14px;margin:10px 0 4px}
+.today span{font-size:14px}.today b{font-size:20px}.today.off{border-color:#3b6fd8;background:#eaf0ff}
+.nx{font-size:14px;margin:6px 0}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.cards div{background:var(--soft);border-radius:12px;padding:10px 12px}.cards span{display:block;font-size:12px;color:var(--sub);line-height:1.3}
+.cards b{display:block;font-size:24px;line-height:1.3}.cards b.z{color:var(--sub)}.cards small{font-size:11px;color:var(--sub)}
+.gc.my small{font-weight:700;font-size:10px;color:#1b1c20}
+.gc.oK{background:#d5e3ff;border-color:#d5e3ff}.gc.oS{background:#ffe08a;border-color:#ffe08a}.gc.oY{background:#c3e6f7;border-color:#c3e6f7}.gc.oO,.gc.oM{background:#cbeec2;border-color:#cbeec2}
+.gc.oT{background:var(--tk);border-color:var(--tk)}.gc.oT small{color:#a32d2d}.gc.oP{background:#e6e6e6;border-color:#e6e6e6}
+.gc.wk small{font-weight:400;color:var(--sub)}
+.lgd{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;font-size:11px}.lgd span{padding:2px 8px;border-radius:8px;border:1px solid var(--line)}
+.lgd .oK{background:#d5e3ff;border-color:#d5e3ff}.lgd .oS{background:#ffe08a;border-color:#ffe08a}.lgd .oY{background:#c3e6f7;border-color:#c3e6f7}.lgd .oT{background:var(--tk);border-color:var(--tk)}
+.ol{list-style:none;padding:0;margin:0}.ol li{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line)}.ol li.past{color:var(--sub)}
+.ol b{font-size:14px;padding:1px 8px;border-radius:8px;background:var(--soft)}.ol b.oK{background:#d5e3ff}.ol b.oS{background:#ffe08a}.ol b.oY{background:#c3e6f7}.ol b.oO{background:#cbeec2}.ol b.oT{background:var(--tk)}
+/* 全員の表（週ごと） */
+.cwh{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:10px;font-size:12px;font-weight:700;text-align:center;background:#222;color:#fff;border-radius:6px;padding:3px 0}
+.cw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:6px}
+.cd{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:6px;padding:0 0 3px;background:var(--bg);min-height:100px;text-align:center;overflow:hidden}
+.cd.td{box-shadow:0 0 0 3px var(--blue)}.cd.td .ch{background:var(--blue)!important;color:#fff!important}
+.cd.tkb{background:var(--tk)}.cd.kkb{background:var(--kk)}.cd.out{opacity:.3;min-height:0}
+.ch{display:block;font-weight:700;font-size:12px;padding:2px 0;color:#1a1a1a;background:#cfe0f3;line-height:1.25}.ch small{display:block;font-size:9px}
+.ch.sun{background:#fff3a6}.ch.tk{background:#e85a5a;color:#fff}.ch.mt{background:#ffc266}.ch.kk{background:#9fe0e0}
+.cj{display:flex;flex-direction:column;gap:2px;padding:0 2px}
+.nm{display:block;border-radius:3px;font-size:11px;font-weight:700;line-height:16px;background:var(--c);color:#1a1a1a;white-space:nowrap;overflow:hidden;letter-spacing:-.3px}
+.nm small{display:block;font-size:9px;line-height:11px;font-weight:400}.nm.s{background:var(--d);color:#fff}.nm.g{background:#7fd77f}
+.nm.wk{background:var(--bg);color:var(--ok);box-shadow:inset 0 0 0 1px currentColor}.nm.me{outline:2px solid #111;outline-offset:-2px}
+.sep{display:block;height:3px;background:var(--ink);margin:1px 2px;opacity:.7}
+.cm{display:block;font-size:9px;line-height:1.2;color:var(--ok);padding:0 2px;word-break:break-all}
+.cl{display:block;margin:auto;font-size:12px;font-weight:700;color:var(--red);writing-mode:vertical-rl;letter-spacing:3px}
+html:not([lang=ja]) .cl{writing-mode:horizontal-tb;letter-spacing:0;font-size:10px}
+.inf{border-bottom:1px solid var(--line);padding:4px 0 10px}.inf h3{margin:14px 0 4px}.inf p{margin:0;font-size:15px;line-height:1.75}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style></head><body>
+<div id="app"></div>
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script>
+/* スタッフ用ページの言葉（日本語・中文・Tiếng Việt・Tagalog・English） */
+const LANGS = [['ja', '日本語'], ['zh', '中文'], ['vi', 'Tiếng Việt'], ['tl', 'Tagalog'], ['en', 'English']];
+const WDL = { ja: ['日', '月', '火', '水', '木', '金', '土'], zh: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'], vi: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
+  tl: ['Lin', 'Lun', 'Mar', 'Miy', 'Huw', 'Biy', 'Sab'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
+const WDH = { ja: ['火', '水', '木', '金', '土', '日', '月'], zh: ['二', '三', '四', '五', '六', '日', '一'], vi: ['T3', 'T4', 'T5', 'T6', 'T7', 'CN', 'T2'],
+  tl: ['Mar', 'Miy', 'Huw', 'Biy', 'Sab', 'Lin', 'Lun'], en: ['Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Mon'] };
+const MONTHS = { tl: ['Enero', 'Pebrero', 'Marso', 'Abril', 'Mayo', 'Hunyo', 'Hulyo', 'Agosto', 'Setyembre', 'Oktubre', 'Nobyembre', 'Disyembre'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] };
+const I = {
+  ja: {
+    tab_form: '休み希望', tab_view: 'シフト表', tab_info: 'ルール', loading: '読み込み中…', retry: 'もう一度',
+    err_net: 'つながりませんでした。電波のいい所でもう一度どうぞ。', err_auth: 'LINEのログインが切れました。いったん閉じて、もう一度開いてください。', err_setup: 'まだ準備中です。管理者に連絡してください。',
+    reg_title: 'はじめに、自分の名前を選んでください', reg_note: '1回選べば、次からは選ばなくてOKです。まちがえた時は管理者に言ってください。', reg_taken: '登録済み',
+    reg_confirm: n => `「${n}」で登録しますか？`, reg_yes: '登録する', reg_no: 'やめる', hello: n => `${n}さん`,
+    form_title: m => `${m}の休み希望`, deadline: d => `締切 ${d}`, left: n => (n === 0 ? '今日まで' : `あと${n}日`),
+    closed: '締め切りました。変えたい時は管理者に相談してください。', none_open: '今は休み希望を受け付けていません。',
+    tap_hint: '休みたい日をタップ（もう一度で取り消し）', count_hint: '数字＝ほかに休みを希望している人の数（名前は出ません）',
+    memo_label: 'ひとこと（有給にしたい日・理由など）', submit: 'この内容で出す', submit_none: '希望なしで出す', sending: '送っています…',
+    sent: n => (n ? `出しました（${n}日）` : '「希望なし」で出しました'), sent_at: t => `${t} に出しています。締切までは直して出し直せます。`, not_sent: 'まだ出していません', picked: n => `選んだ日：${n}日`,
+    c_closed: '定休', c_meet: '会議', view_mine: '自分', view_all: '全員', no_pub: 'まだ公開されたシフトはありません。決まったらLINEでお知らせします。',
+    today: '今日', next_off: '次の休み', work: '出勤', sk_left: '指定公休の残り', sk_note: n => `5/31までに${n}日`, yk_used: '有給（1〜5月に使った日）', yk_plan: n => `このあと予定 ${n}日`, days: n => `${n}日`,
+    cal_add: 'スマホのカレンダーに入れる', cal_title: '自分の休みをカレンダーに入れる', cal_ios: 'iPhoneのカレンダーに登録', cal_android: 'Googleカレンダーに登録', cal_file: '1回だけ取り込む（ファイル）',
+    cal_note: '登録すると、シフトが変わった時もカレンダーが自動で変わります（反映まで数時間かかることがあります）。うまくいかない時は「1回だけ取り込む」を使ってください。',
+    friend: 'お知らせを受け取るには、公式アカウントを友だち追加してください。', friend_btn: '友だち追加', jp: '日本', fr: '外国', off_list: m => `${m}の休み`,
+    legend: '★＝指定公休　緑＝研修・健診など　ピンク＝定休日', me: '自分', info_now: (m, d) => `今は${m}分の休み希望を受け付けています（締切 ${d}）。`,
+    T: { K: '公休', S: '指定公休', Y: '有給', T: '定休日', P: '有給休暇（全員）', W: '出勤', wk: '出勤扱い' }, sh: { K: '公休', S: '指定', Y: '有給', T: '定休', P: '休み' }, none: 'なし', pub_at: t => `${t} 公開`,
+  },
+  zh: {
+    tab_form: '申请休假', tab_view: '排班表', tab_info: '规则', loading: '加载中…', retry: '再试一次',
+    err_net: '连接失败。请在信号好的地方再试一次。', err_auth: 'LINE登录已过期。请先关闭，再重新打开。', err_setup: '还在准备中，请联系管理人员。',
+    reg_title: '首先，请选择自己的名字', reg_note: '只需要选一次，下次不用再选。选错时请告诉管理人员。', reg_taken: '已登记',
+    reg_confirm: n => `用「${n}」登记吗？`, reg_yes: '登记', reg_no: '取消', hello: n => `${n}`,
+    form_title: m => `${m}的休假申请`, deadline: d => `截止 ${d}`, left: n => (n === 0 ? '今天截止' : `还剩${n}天`),
+    closed: '已经截止。想修改时，请找管理人员商量。', none_open: '现在不接受休假申请。',
+    tap_hint: '点想休息的日子（再点一次取消）', count_hint: '数字＝其他也想休息的人数（不显示名字）',
+    memo_label: '留言（想用带薪休假的日子、理由等）', submit: '提交', submit_none: '不申请，直接提交', sending: '提交中…',
+    sent: n => (n ? `已提交（${n}天）` : '已提交（不申请）'), sent_at: t => `已在 ${t} 提交。截止之前可以修改后重新提交。`, not_sent: '还没有提交', picked: n => `已选：${n}天`,
+    c_closed: '店休', c_meet: '会议', view_mine: '自己', view_all: '全员', no_pub: '还没有公开的排班表。确定后会用LINE通知。',
+    today: '今天', next_off: '下次休息', work: '上班', sk_left: '指定公休剩余', sk_note: n => `5/31之前休${n}天`, yk_used: '带薪休假（1〜5月已用）', yk_plan: n => `之后预定 ${n}天`, days: n => `${n}天`,
+    cal_add: '加入手机日历', cal_title: '把自己的休息日加入日历', cal_ios: '登记到iPhone日历', cal_android: '登记到Google日历', cal_file: '只导入一次（文件）',
+    cal_note: '登记后，排班有变动时，日历也会自动更新（可能需要几个小时）。不顺利时，请用「只导入一次」。',
+    friend: '想收到通知，请把官方账号加为好友。', friend_btn: '加好友', jp: '日本', fr: '外国', off_list: m => `${m}的休息日`,
+    legend: '★＝指定公休　绿色＝培训、体检等　粉色＝店休日', me: '自己', info_now: (m, d) => `现在接受${m}的休假申请（截止 ${d}）。`,
+    T: { K: '公休', S: '指定公休', Y: '带薪休假', T: '店休日', P: '带薪休假（全员）', W: '上班', wk: '算上班' }, sh: { K: '公休', S: '指定', Y: '带薪', T: '店休', P: '休息' }, none: '无', pub_at: t => `${t} 公开`,
+  },
+  vi: {
+    tab_form: 'Đăng ký nghỉ', tab_view: 'Lịch', tab_info: 'Quy định', loading: 'Đang tải…', retry: 'Thử lại',
+    err_net: 'Không kết nối được. Hãy thử lại ở nơi có sóng tốt.', err_auth: 'Đăng nhập LINE đã hết hạn. Hãy đóng rồi mở lại.', err_setup: 'Đang chuẩn bị. Hãy liên hệ quản lý.',
+    reg_title: 'Trước tiên, hãy chọn tên của bạn', reg_note: 'Chỉ cần chọn một lần. Nếu chọn nhầm, hãy báo cho quản lý.', reg_taken: 'Đã đăng ký',
+    reg_confirm: n => `Đăng ký với tên「${n}」?`, reg_yes: 'Đăng ký', reg_no: 'Hủy', hello: n => `${n}`,
+    form_title: m => `Đăng ký ngày nghỉ ${m}`, deadline: d => `Hạn chót ${d}`, left: n => (n === 0 ? 'Hôm nay là hạn chót' : `Còn ${n} ngày`),
+    closed: 'Đã hết hạn. Nếu muốn thay đổi, hãy trao đổi với quản lý.', none_open: 'Hiện không nhận đăng ký ngày nghỉ.',
+    tap_hint: 'Chạm vào ngày muốn nghỉ (chạm lần nữa để hủy)', count_hint: 'Con số = số người khác cũng muốn nghỉ ngày đó (không hiện tên)',
+    memo_label: 'Ghi chú (ngày muốn nghỉ phép có lương, lý do…)', submit: 'Gửi', submit_none: 'Gửi: không có ngày muốn nghỉ', sending: 'Đang gửi…',
+    sent: n => (n ? `Đã gửi (${n} ngày)` : 'Đã gửi: không có ngày muốn nghỉ'), sent_at: t => `Đã gửi lúc ${t}. Trước hạn chót có thể sửa và gửi lại.`, not_sent: 'Chưa gửi', picked: n => `Đã chọn: ${n} ngày`,
+    c_closed: 'Nghỉ', c_meet: 'Họp', view_mine: 'Của tôi', view_all: 'Mọi người', no_pub: 'Chưa có lịch được công bố. Khi chốt lịch sẽ thông báo qua LINE.',
+    today: 'Hôm nay', next_off: 'Ngày nghỉ tới', work: 'Đi làm', sk_left: 'Nghỉ chỉ định còn lại', sk_note: n => `${n} ngày trước 31/5`, yk_used: 'Nghỉ phép có lương (đã dùng T1〜T5)', yk_plan: n => `Dự định sau: ${n} ngày`, days: n => `${n} ngày`,
+    cal_add: 'Thêm vào lịch điện thoại', cal_title: 'Thêm ngày nghỉ của bạn vào lịch', cal_ios: 'Thêm vào lịch iPhone', cal_android: 'Thêm vào Google Calendar', cal_file: 'Nhập một lần (tệp)',
+    cal_note: 'Sau khi thêm, lịch sẽ tự cập nhật khi lịch làm việc thay đổi (có thể mất vài giờ). Nếu không được, hãy dùng「Nhập một lần」.',
+    friend: 'Để nhận thông báo, hãy kết bạn với tài khoản chính thức.', friend_btn: 'Kết bạn', jp: 'Nhật', fr: 'Nước ngoài', off_list: m => `Ngày nghỉ ${m}`,
+    legend: '★ = nghỉ chỉ định　Xanh lá = đào tạo, khám sức khỏe…　Hồng = cửa hàng nghỉ', me: 'Tôi', info_now: (m, d) => `Hiện đang nhận đăng ký ngày nghỉ ${m} (hạn chót ${d}).`,
+    T: { K: 'Ngày nghỉ', S: 'Nghỉ chỉ định', Y: 'Nghỉ phép có lương', T: 'Cửa hàng nghỉ', P: 'Nghỉ phép (toàn bộ)', W: 'Đi làm', wk: 'tính là đi làm' }, sh: { K: 'Nghỉ', S: 'Chỉ định', Y: 'Phép', T: 'Đóng', P: 'Nghỉ' }, none: 'Không có', pub_at: t => `Công bố ${t}`,
+  },
+  tl: {
+    tab_form: 'Day off', tab_view: 'Schedule', tab_info: 'Patakaran', loading: 'Naglo-load…', retry: 'Subukan ulit',
+    err_net: 'Hindi maka-connect. Subukan ulit sa lugar na malakas ang signal.', err_auth: 'Nag-expire ang LINE login. Isara muna, tapos buksan ulit.', err_setup: 'Hindi pa handa. Kausapin ang manager.',
+    reg_title: 'Una, piliin ang pangalan mo', reg_note: 'Isang beses mo lang ito pipiliin. Kung nagkamali ka, sabihan ang manager.', reg_taken: 'Naka-register na',
+    reg_confirm: n => `I-register bilang「${n}」?`, reg_yes: 'I-register', reg_no: 'Huwag na', hello: n => `${n}`,
+    form_title: m => `Day off request para sa ${m}`, deadline: d => `Deadline: ${d}`, left: n => (n === 0 ? 'Ngayon ang deadline' : `${n} araw na lang`),
+    closed: 'Sarado na ang request. Kung may babaguhin, kausapin ang manager.', none_open: 'Walang tinatanggap na day off request ngayon.',
+    tap_hint: 'I-tap ang araw na gusto mong mag-day off (i-tap ulit para alisin)', count_hint: 'Numero = bilang ng ibang gusto ring mag-day off (walang pangalan)',
+    memo_label: 'Mensahe (araw na gustong gawing paid leave, dahilan, atbp.)', submit: 'Ipasa', submit_none: 'Ipasa: walang request', sending: 'Ipinapasa…',
+    sent: n => (n ? `Naipasa na (${n} araw)` : 'Naipasa na: walang request'), sent_at: t => `Naipasa noong ${t}. Puwede mo pang baguhin at ipasa ulit bago ang deadline.`, not_sent: 'Hindi pa naipapasa', picked: n => `Napili: ${n} araw`,
+    c_closed: 'Sarado', c_meet: 'Meeting', view_mine: 'Akin', view_all: 'Lahat', no_pub: 'Wala pang naka-publish na schedule. Magme-message kami sa LINE kapag final na.',
+    today: 'Ngayon', next_off: 'Susunod na day off', work: 'Pasok', sk_left: 'Natitirang designated day off', sk_note: n => `${n} araw bago mag-Mayo 31`, yk_used: 'Paid leave (nagamit, Enero〜Mayo)', yk_plan: n => `Naka-plano pa: ${n} araw`, days: n => `${n} araw`,
+    cal_add: 'Idagdag sa calendar ng phone', cal_title: 'Idagdag ang day off mo sa calendar', cal_ios: 'Idagdag sa iPhone Calendar', cal_android: 'Idagdag sa Google Calendar', cal_file: 'I-import nang isang beses (file)',
+    cal_note: 'Kapag naidagdag na, kusang magbabago ang calendar kapag nagbago ang schedule (puwedeng abutin ng ilang oras). Kung hindi gumana, gamitin ang「I-import nang isang beses」.',
+    friend: 'Para makatanggap ng mensahe, i-add bilang friend ang official account.', friend_btn: 'I-add bilang friend', jp: 'Japanese', fr: 'Foreign', off_list: m => `Mga day off sa ${m}`,
+    legend: '★ = designated day off　Berde = training, check-up, atbp.　Pink = sarado ang tindahan', me: 'Ako', info_now: (m, d) => `Tumatanggap ngayon ng day off request para sa ${m} (deadline: ${d}).`,
+    T: { K: 'Day off', S: 'Designated day off', Y: 'Paid leave', T: 'Sarado ang tindahan', P: 'Paid leave (lahat)', W: 'Pasok', wk: 'bilang pasok' }, sh: { K: 'Off', S: 'Desig.', Y: 'Leave', T: 'Sarado', P: 'Off' }, none: 'Wala', pub_at: t => `Na-publish ${t}`,
+  },
+  en: {
+    tab_form: 'Days off', tab_view: 'Schedule', tab_info: 'Rules', loading: 'Loading…', retry: 'Try again',
+    err_net: 'Could not connect. Please try again where the signal is better.', err_auth: 'Your LINE login has expired. Please close the page and open it again.', err_setup: 'Not ready yet. Please contact the manager.',
+    reg_title: 'First, choose your name', reg_note: 'You only need to do this once. If you choose the wrong name, tell the manager.', reg_taken: 'Registered',
+    reg_confirm: n => `Register as「${n}」?`, reg_yes: 'Register', reg_no: 'Cancel', hello: n => `${n}`,
+    form_title: m => `Day-off requests for ${m}`, deadline: d => `Deadline ${d}`, left: n => (n === 0 ? 'Deadline is today' : n === 1 ? '1 day left' : `${n} days left`),
+    closed: 'Requests are closed. Talk to the manager if you need a change.', none_open: 'Not accepting day-off requests right now.',
+    tap_hint: 'Tap the days you want off (tap again to cancel)', count_hint: 'Number = how many others also want that day off (no names)',
+    memo_label: 'Message (days you want as paid leave, reasons, etc.)', submit: 'Send', submit_none: 'Send: no requests', sending: 'Sending…',
+    sent: n => (n ? `Sent (${n === 1 ? '1 day' : n + ' days'})` : 'Sent: no requests'), sent_at: t => `Sent at ${t}. You can change it and send again until the deadline.`, not_sent: 'Not sent yet', picked: n => `Selected: ${n === 1 ? '1 day' : n + ' days'}`,
+    c_closed: 'Closed', c_meet: 'Meeting', view_mine: 'Mine', view_all: 'Everyone', no_pub: 'No schedule has been published yet. We will message you on LINE when it is ready.',
+    today: 'Today', next_off: 'Next day off', work: 'Work', sk_left: 'Designated days off left', sk_note: n => `${n} days by May 31`, yk_used: 'Paid leave used (Jan–May)', yk_plan: n => `Planned later: ${n === 1 ? '1 day' : n + ' days'}`, days: n => (n === 1 ? '1 day' : `${n} days`),
+    cal_add: 'Add to my phone calendar', cal_title: 'Add your days off to your calendar', cal_ios: 'Add to iPhone Calendar', cal_android: 'Add to Google Calendar', cal_file: 'Import once (file)',
+    cal_note: 'Once added, your calendar updates by itself when the schedule changes (it can take a few hours). If it does not work, use「Import once」.',
+    friend: 'To get messages, add the official account as a friend.', friend_btn: 'Add friend', jp: 'Japanese', fr: 'Foreign', off_list: m => `Days off in ${m}`,
+    legend: '★ = designated day off　Green = training, check-up, etc.　Pink = store holiday', me: 'Me', info_now: (m, d) => `Now accepting day-off requests for ${m} (deadline ${d}).`,
+    T: { K: 'Day off', S: 'Designated day off', Y: 'Paid leave', T: 'Store holiday', P: 'Paid leave (all staff)', W: 'Work', wk: 'counts as work' }, sh: { K: 'Off', S: 'Desig.', Y: 'Leave', T: 'Closed', P: 'Off' }, none: 'None', pub_at: t => `Published ${t}`,
+  },
+};
+
+{
+const S = window.Shift, CFG = window.SHIFT_CONFIG || {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const st = (k, v) => { try { if (v === undefined) return localStorage.getItem('shiftL.' + k); localStorage.setItem('shiftL.' + k, v); } catch (e) { return null; } };
+const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem('shiftL.' + k); if (v === null) sessionStorage.removeItem('shiftL.' + k); else sessionStorage.setItem('shiftL.' + k, v); } catch (e) { return null; } };
+const Q = new URLSearchParams(location.search);
+const explicit = LANGS.some(l => l[0] === st('lang')) ? st('lang') : '';
+let lang = explicit, page = ['form', 'view', 'info'].includes(Q.get('p')) ? Q.get('p') : 'form';
+let sub = st('sub') === 'all' ? 'all' : 'mine', vmon = '', data = null, idt = '', friend = null, busy = false, msg = '', err = '', ask = null, langOpen = false;
+let sel = new Set(), memo = '';
+const t = k => (I[lang] || I.ja)[k];
+const TD = S.localToday();
+function fmtD(d) {
+  const m = +d.slice(5, 7), dd = +d.slice(8, 10), w = (WDL[lang] || WDL.ja)[S.dow(d)];
+  if (lang === 'zh') return `${m}月${dd}日(${w})`; if (lang === 'vi') return `${w} ${dd}/${m}`; if (lang === 'en' || lang === 'tl') return `${w} ${m}/${dd}`;
+  return `${m}/${dd}(${w})`;
+}
+function fmtM(ym) { const m = +ym.slice(5, 7); if (lang === 'vi') return 'tháng ' + m; if (lang === 'tl' || lang === 'en') return MONTHS[lang][m - 1]; return m + '月'; }
+function fmtAt(s) { const m = /^(\d{4})\/(\d\d)\/(\d\d) (\d\d:\d\d)/.exec(s || ''); return m ? fmtD(`${m[1]}-${m[2]}-${m[3]}`) + ' ' + m[4] : s; }
+
+/* ---- サーバーとのやりとり ---- */
+async function api(a, d) {
+  let r = null;
+  for (let i = 0; i < 2 && !r; i++) {
+    try { const res = await fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a, d: d || {}, t: idt }) }); r = await res.json(); }
+    catch (e) { if (i) { const x = new Error('net'); x.code = 'net'; throw x; } await new Promise(z => setTimeout(z, 900)); }
+  }
+  if (!r.ok) { const x = new Error(r.msg || r.err); x.code = r.err; throw x; }
+  return r;
+}
+function fail(e) {
+  const c = e && e.code;
+  if (c === 'auth' && !ss('retried')) { saveDraft(); ss('retried', '1'); location.reload(); return; }
+  err = c === 'auth' ? t('err_auth') : c === 'setup' ? t('err_setup') : t('err_net');
+  render();
+}
+const draftKey = () => 'draft.' + (data && data.set.month);
+function saveDraft() { if (data && data.set.month) ss(draftKey(), JSON.stringify({ d: [...sel], memo })); }
+
+/* ---- 表示 ---- */
+function render() {
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang || 'ja';
+  document.body.dataset.p = data && data.me ? page : 'form';
+  let h = header();
+  if (Q.get('p') === 'cal') h += vCalAdd();
+  else if (err) h += `<div class="box err"><p>${esc(err)}</p><button class="btn" data-act="reload">${t('retry')}</button></div>`;
+  else if (!data) h += `<p class="load">${t('loading')}</p>`;
+  else if (!data.me) h += vReg();
+  else {
+    h += `<nav class="tabs">${[['form', 'tab_form'], ['view', 'tab_view'], ['info', 'tab_info']].map(([p, k]) => `<button data-act="page" data-v="${p}" aria-pressed="${p === page}">${t(k)}</button>`).join('')}</nav>`;
+    if (friend === false) h += `<div class="box friend"><p>${t('friend')}</p>${data.set.oa ? `<button class="btn sm" data-act="friend">${t('friend_btn')}</button>` : ''}</div>`;
+    h += page === 'form' ? vForm() : page === 'view' ? vView() : vInfo();
+  }
+  if (ask) h += `<div class="ov"><div class="dlg"><p>${esc(t('reg_confirm')(ask))}</p><button class="btn" data-act="regyes">${t('reg_yes')}</button><button class="btn sub" data-act="regno">${t('reg_no')}</button></div></div>`;
+  $('#app').innerHTML = h;
+}
+function header() {
+  const shop = data && data.set.shop, me = data && data.me;
+  return `<header class="hd"><div><small>${esc(shop || '')}</small><b>${me ? esc(t('hello')(me.n)) : 'シフト'}</b></div>
+    <div class="lg"><button class="lgb" data-act="lang" aria-expanded="${langOpen}">${esc((LANGS.find(l => l[0] === lang) || LANGS[0])[1])} ▾</button>
+    ${langOpen ? `<div class="lgm">${LANGS.map(([c, n]) => `<button data-act="setlang" data-v="${c}" aria-pressed="${c === lang}">${n}</button>`).join('')}</div>` : ''}</div></header>`;
+}
+function vReg() {
+  const g = {}; data.members.forEach(m => (g[m.g] = g[m.g] || []).push(m));
+  return `<section class="pad"><h2>${t('reg_title')}</h2><p class="note">${t('reg_note')}</p><div class="names">` +
+    Object.keys(g).map(k => g[k].map(m => `<button class="nmb" style="--c:${S.GROUPS[m.g] ? S.GROUPS[m.g].bg : '#ddd'}" data-act="reg" data-n="${esc(m.n)}"${m.taken ? ' disabled' : ''}>${esc(m.n)}${m.taken ? `<small>${t('reg_taken')}</small>` : ''}</button>`).join('')).join('') + '</div></section>';
+}
+// 火曜はじまりの月カレンダー
+function monthGrid(m, cell) {
+  const y = +m.slice(0, 4), mo = +m.slice(5, 7), last = new Date(Date.UTC(y, mo, 0)).getUTCDate(), first = m + '-01', end = m + '-' + String(last).padStart(2, '0');
+  let h = `<div class="gh">${(WDH[lang] || WDH.ja).map((w, i) => `<span class="${i === 5 ? 'sun' : i === 4 ? 'sat' : ''}">${w}</span>`).join('')}</div><div class="gr">`;
+  for (let d = S.weekStart(first); d <= end || S.dow(d) !== 2; d = S.add(d, 1)) { if (d > end && S.dow(d) === 2) break; h += d.startsWith(m) ? cell(d) : '<span class="gc out"></span>'; }
+  return h + '</div>';
+}
+const dcls = d => (S.dow(d) === 0 || S.HOLI[d]) ? 'sun' : S.dow(d) === 6 ? 'sat' : '';
+function vForm() {
+  const s = data.set;
+  if (!s.month) return `<section class="pad"><div class="box"><p>${t('none_open')}</p></div></section>`;
+  const left = Math.round((Date.parse(s.deadline) - Date.parse(s.today)) / 864e5), open = s.open, req = data.req, cnt = data.counts || {};
+  let h = `<section class="pad"><h2>${esc(t('form_title')(fmtM(s.month)))}</h2>
+    <div class="dl ${open ? (left <= 3 ? 'soon' : '') : 'over'}"><b>${esc(t('deadline')(fmtD(s.deadline)))}</b><span>${open ? esc(t('left')(left)) : ''}</span></div>`;
+  h += `<p class="st ${req ? 'ok' : ''}">${req ? esc(t('sent_at')(fmtAt(req.at))) : esc(t('not_sent'))}</p>`;
+  if (!open) h += `<div class="box"><p>${t('closed')}</p></div>`;
+  else h += `<p class="hint">${t('tap_hint')}</p>`;
+  h += monthGrid(s.month, d => {
+    const k = S.kind(d), on = sel.has(d), n = cnt[d] || 0, td = d === TD ? ' td' : '';
+    if (k === 'T' || k === 'P') return `<span class="gc cz${td}"><b>${+d.slice(8)}</b><small>${t('c_closed')}</small></span>`;
+    return `<button class="gc${on ? ' on' : ''}${td}" data-act="tog" data-d="${d}" aria-pressed="${on}"${open ? '' : ' disabled'}><b class="${dcls(d)}">${+d.slice(8)}</b>${k === 'M' ? `<small>${t('c_meet')}</small>` : S.HOLI[d] ? '<small>祝</small>' : ''}${n ? `<i>${n}</i>` : ''}</button>`;
+  });
+  h += `<p class="note">${t('count_hint')}</p>`;
+  if (open) {
+    h += `<p class="pk">${esc(t('picked')(sel.size))}${sel.size ? '：' + [...sel].sort().map(d => esc(fmtD(d))).join('、') : ''}</p>
+      <label class="ml">${t('memo_label')}<textarea id="memo" rows="2" maxlength="200">${esc(memo)}</textarea></label>
+      <button class="btn big" data-act="send"${busy ? ' disabled' : ''}>${busy ? t('sending') : sel.size ? t('submit') : t('submit_none')}</button>`;
+  } else if (req && req.memo) h += `<p class="note">${esc(t('memo_label'))}：${esc(req.memo)}</p>`;
+  if (msg) h += `<p class="done">${esc(msg)}</p>`;
+  return h + '</section>';
+}
+function pubMonths() { const p = data.pub; return p && p.months ? Object.keys(p.months).sort() : []; }
+function vView() {
+  const ms = pubMonths();
+  if (!ms.length) return `<section class="pad"><div class="box"><p>${t('no_pub')}</p></div></section>`;
+  if (!ms.includes(vmon)) vmon = ms.includes(TD.slice(0, 7)) ? TD.slice(0, 7) : (ms.find(m => m >= TD.slice(0, 7)) || ms[ms.length - 1]);
+  let h = `<section class="pad"><div class="seg">${[['mine', 'view_mine'], ['all', 'view_all']].map(([k, l]) => `<button data-act="sub" data-v="${k}" aria-pressed="${k === sub}">${t(l)}</button>`).join('')}</div>
+    <div class="mons">${ms.map(m => `<button data-act="vmon" data-v="${m}" aria-pressed="${m === vmon}">${esc(fmtM(m))}</button>`).join('')}</div>`;
+  h += sub === 'mine' ? vMine() : vAll();
+  if (data.pub.at) h += `<p class="note sm">${esc(t('pub_at')(fmtD(isoDay(data.pub.at))))}</p>`;
+  return h + '</section>';
+}
+const isoDay = iso => { const x = new Date(iso); return isNaN(x) ? TD : `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+const pv = (d) => { const m = data.pub.months[d.slice(0, 7)]; return m && m.a && m.a[d] ? (m.a[d][data.me.n] || '') : ''; };
+const inPub = d => !!data.pub.months[d.slice(0, 7)];
+function kindOf(d, v) {
+  const x = S.pv(v), cl = S.closed(d), off = S.isOffOn(d, v);
+  if (!off) return { off: false, c: 'W', label: x && x.c === 'M' ? x.label : t('work') };
+  if (x && x.c === 'O') return { off: true, c: 'O', label: x.label };
+  if (cl) { const k = S.kind(d); return { off: true, c: k, label: t('T')[k] }; }
+  return { off: true, c: x.c, label: t('T')[x.c] };
+}
+function vMine() {
+  const me = data.me.n, ms = pubMonths(), all = [];
+  ms.forEach(m => { const y = +m.slice(0, 4), mo = +m.slice(5, 7), n = new Date(Date.UTC(y, mo, 0)).getUTCDate(); for (let i = 1; i <= n; i++) all.push(m + '-' + String(i).padStart(2, '0')); });
+  const skT = data.pub.sk && data.pub.sk[me] != null ? +data.pub.sk[me] : 4, skHave = all.filter(d => pv(d) === 'S').length;
+  const ykUsed = all.filter(d => pv(d) === 'Y' && d <= TD).length, ykPlan = all.filter(d => pv(d) === 'Y' && d > TD).length;
+  let h = '';
+  if (inPub(TD)) { const k = kindOf(TD, pv(TD)); h += `<div class="today ${k.off ? 'off' : ''}"><span>${t('today')} ${esc(fmtD(TD))}</span><b>${esc(k.label)}</b></div>`; }
+  const nx = all.find(d => d > TD && kindOf(d, pv(d)).off && !S.closed(d));
+  if (nx) h += `<p class="nx">${t('next_off')}：<b>${esc(fmtD(nx))}</b> ${esc(kindOf(nx, pv(nx)).label)}</p>`;
+  h += `<div class="cards"><div><span>${t('sk_left')}</span><b class="${skT - skHave > 0 ? '' : 'z'}">${esc(t('days')(Math.max(0, skT - skHave)))}</b><small>${esc(t('sk_note')(skT))}</small></div>
+    <div><span>${t('yk_used')}</span><b>${esc(t('days')(ykUsed))}</b><small>${ykPlan ? esc(t('yk_plan')(ykPlan)) : '&nbsp;'}</small></div></div>`;
+  h += monthGrid(vmon, d => {
+    const k = kindOf(d, pv(d)), sh = t('sh'), lab = k.off ? (k.c === 'O' ? k.label.slice(0, 4) : (k.c === 'S' ? '★' : '') + (sh[k.c] || k.label)) : (k.c === 'W' && S.pv(pv(d)) && S.pv(pv(d)).c === 'M' ? k.label.slice(0, 4) : t('work'));
+    return `<span class="gc my ${k.off ? 'o' + k.c : 'wk'}${d === TD ? ' td' : ''}"><b class="${dcls(d)}">${+d.slice(8)}</b><small>${esc(lab)}</small></span>`;
+  });
+  h += `<div class="lgd"><span class="oK">${esc(t('T').K)}</span><span class="oS">★${esc(t('T').S)}</span><span class="oY">${esc(t('T').Y)}</span><span class="oT">${esc(t('T').T)}</span><span class="wk">${esc(t('work'))}</span></div>`;
+  const offs = []; const y = +vmon.slice(0, 4), mo = +vmon.slice(5, 7), n = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+  for (let i = 1; i <= n; i++) { const d = vmon + '-' + String(i).padStart(2, '0'), v = pv(d); if (v) offs.push([d, kindOf(d, v)]); }
+  h += `<h3>${esc(t('off_list')(fmtM(vmon)))}</h3>` + (offs.length ? `<ul class="ol">${offs.map(([d, k]) => `<li class="${d < TD ? 'past' : ''}"><span>${esc(fmtD(d))}</span><b class="o${k.off ? k.c : 'W'}">${k.c === 'S' ? '★' : ''}${esc(k.label)}</b></li>`).join('')}</ul>` : `<p class="note">${t('none')}</p>`);
+  if (data.me.cal) h += `<button class="btn sub" data-act="cal">${t('cal_add')}</button>`;
+  return h;
+}
+function vAll() {
+  const p = data.pub, mm = p.months[vmon] || { a: {}, memo: {} }, a = mm.a || {}, me = data.me.n, mem = p.members || S.MEMBERS;
+  const ORD = { K: 0, S: 1, Y: 2, O: 3, M: 4, W: 5 }, y = +vmon.slice(0, 4), mo = +vmon.slice(5, 7), end = vmon + '-' + String(new Date(Date.UTC(y, mo, 0)).getUTCDate()).padStart(2, '0');
+  const ent = (d, nat) => !d.startsWith(vmon) ? [] : mem.filter(m => m.nat === nat && S.pv((a[d] || {})[m.n])).map(m => ({ m, x: S.pv(a[d][m.n]) })).sort((u, v) => ORD[u.x.c] - ORD[v.x.c]);
+  const nm = e => {
+    const x = e.x, g = S.GROUPS[e.m.g] || { bg: '#ddd', dk: '#555' }, mine = e.m.n === me ? ' me' : '';
+    if (x.c === 'S') return `<span class="nm s${mine}" style="--d:${g.dk}">★${esc(e.m.n)}</span>`;
+    if (x.c === 'O' || x.c === 'M') return `<span class="nm g${mine}">${esc(e.m.n)}<small>${esc(x.label)}</small></span>`;
+    if (x.c === 'W') return `<span class="nm wk${mine}">${esc(e.m.n)}<small>${esc(t('work'))}</small></span>`;
+    return `<span class="nm${mine}" style="--c:${g.bg}">${esc(e.m.n)}${x.c === 'Y' ? `<small>${esc(t('sh').Y)}</small>` : ''}</span>`;
+  };
+  let h = `<div class="cwh">${(WDH[lang] || WDH.ja).map(w => `<span>${esc(w)}</span>`).join('')}</div>`;
+  for (let ws = S.weekStart(vmon + '-01'); ws <= end; ws = S.add(ws, 7)) {
+    const days = [0, 1, 2, 3, 4, 5, 6].map(i => S.add(ws, i)), J = days.map(d => ent(d, 'jp')), F = days.map(d => ent(d, 'fr'));
+    const hj = Math.max(2, ...J.map(e => e.length)) * 18, hf = Math.max(1, ...F.map(e => e.length)) * 18;
+    h += '<div class="cw">' + days.map((d, i) => {
+      const k = S.kind(d), cl = S.closed(d), inM = d.startsWith(vmon), memo = inM && mm.memo && mm.memo[d] ? `<span class="cm">${esc(mm.memo[d])}</span>` : '';
+      const hc = k === 'T' ? 'tk' : k === 'P' ? 'kk' : k === 'M' ? 'mt' : (S.dow(d) === 0 || S.HOLI[d]) ? 'sun' : '';
+      const head = `<span class="ch ${hc}">${+d.slice(5, 7)}/${+d.slice(8)}${d === TD ? `<small>${esc(t('today'))}</small>` : k === 'M' ? `<small>${esc(t('c_meet'))}</small>` : ''}</span>`;
+      if (!inM) return `<span class="cd out">${head}</span>`;
+      if (cl && !J[i].length && !F[i].length) return `<span class="cd ${k === 'T' ? 'tkb' : 'kkb'}${d === TD ? ' td' : ''}">${head}<span class="cl">${esc(t('c_closed'))}</span>${memo}</span>`;
+      return `<span class="cd${cl ? (k === 'T' ? ' tkb' : ' kkb') : ''}${d === TD ? ' td' : ''}">${head}<span class="cj" style="min-height:${hj}px">${J[i].map(nm).join('')}</span><span class="sep"></span><span class="cj" style="min-height:${hf}px">${F[i].map(nm).join('')}</span>${memo}</span>`;
+    }).join('') + '</div>';
+  }
+  return h + `<p class="note">${esc(t('jp'))} ／ ${esc(t('fr'))}（${esc(t('legend'))}）</p>`;
+}
+function vInfo() {
+  const s = data.set, info = data.info || [];
+  let h = `<section class="pad"><div class="box ${s.open ? '' : 'muted'}"><p>${s.month && s.open ? esc(t('info_now')(fmtM(s.month), fmtD(s.deadline))) : s.month ? esc(t('form_title')(fmtM(s.month))) + '：' + esc(t('closed')) : esc(t('none_open'))}</p></div>`;
+  h += info.map(o => {
+    const txt = String(o[lang] || o.ja || ''), lines = txt.split('\n'), title = lines[0].startsWith('■') ? lines.shift().slice(1) : '';
+    return `<article class="inf">${title ? `<h3>${esc(title)}</h3>` : ''}<p>${esc(lines.join('\n')).replace(/\n/g, '<br>')}</p></article>`;
+  }).join('');
+  return h + '</section>';
+}
+function vCalAdd() {
+  const k = Q.get('k') || '', base = String(CFG.API_URL || ''), https = base + '?p=ics&k=' + encodeURIComponent(k), webcal = https.replace(/^https?:/, 'webcal:');
+  return `<section class="pad"><h2>${t('cal_title')}</h2>
+    <a class="btn big" href="${esc(webcal)}">${t('cal_ios')}</a>
+    <a class="btn big g" href="${esc('https://calendar.google.com/calendar/render?cid=' + encodeURIComponent(webcal))}" target="_blank" rel="noopener">${t('cal_android')}</a>
+    <a class="btn sub" href="${esc(https)}">${t('cal_file')}</a><p class="note">${t('cal_note')}</p></section>`;
+}
+
+/* ---- 操作 ---- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) { if (langOpen && !e.target.closest('.lg')) { langOpen = false; render(); } return; }
+  const a = b.dataset.act, v = b.dataset.v;
+  if (a === 'reload') { ss('retried', null); location.reload(); return; }
+  if (a === 'lang') { langOpen = !langOpen; render(); return; }
+  if (a === 'setlang') { lang = v; st('lang', v); langOpen = false; render(); if (data && data.me) { data.me.lang = v; api('lang', { lang: v }).catch(() => {}); } return; }
+  if (a === 'page') { page = v; msg = ''; history.replaceState(null, '', location.pathname + '?p=' + v); render(); scrollTo(0, 0); return; }
+  if (a === 'sub') { sub = v; st('sub', v); render(); return; }
+  if (a === 'vmon') { vmon = v; render(); return; }
+  if (a === 'tog') { const d = b.dataset.d; if (sel.has(d)) sel.delete(d); else sel.add(d); msg = ''; saveDraft(); render(); return; }
+  if (a === 'reg') { ask = b.dataset.n; render(); return; }
+  if (a === 'regno') { ask = null; render(); return; }
+  if (a === 'regyes') {
+    const n = ask; ask = null; render();
+    try { data = await api('register', { name: n, lang }); afterLoad(); } catch (er) { if (er.code === 'taken') { try { data = await api('init'); afterLoad(); } catch (e2) { fail(e2); } } else fail(er); }
+    render(); return;
+  }
+  if (a === 'send') {
+    const m = $('#memo'); if (m) memo = m.value;
+    busy = true; msg = ''; render();
+    try { const r = await api('submit', { month: data.set.month, dates: [...sel].sort(), memo }); data.req = r.req; data.counts = r.counts; msg = t('sent')(r.req.d.length); ss(draftKey(), null); sel = new Set(r.req.d); memo = r.req.memo; }
+    catch (er) { if (er.code === 'closed' || er.code === 'month' || er.code === 'noreg') { try { data = await api('init'); afterLoad(); } catch (e2) { fail(e2); } } else { busy = false; return fail(er); } }
+    busy = false; render(); return;
+  }
+  if (a === 'cal') {
+    const url = location.origin + location.pathname + '?p=cal&k=' + encodeURIComponent(data.me.cal) + '&l=' + lang;
+    if (window.liff && liff.isInClient && liff.isInClient()) liff.openWindow({ url, external: true }); else location.href = url; return;
+  }
+  if (a === 'friend') { if (window.liff && liff.isInClient && liff.isInClient()) liff.openWindow({ url: data.set.oa, external: false }); else window.open(data.set.oa, '_blank'); return; }
+});
+document.addEventListener('input', e => { if (e.target.id === 'memo') { memo = e.target.value; saveDraft(); } });
+
+/* ---- 起動 ---- */
+function afterLoad() {
+  if (!data) return;
+  if (!explicit && data.me && data.me.lang) lang = data.me.lang;
+  else if (explicit && data.me && data.me.lang !== explicit) api('lang', { lang: explicit }).catch(() => {});
+  const dr = ss(draftKey());
+  if (dr) { try { const x = JSON.parse(dr); sel = new Set(x.d || []); memo = x.memo || ''; } catch (e) { /* */ } }
+  else if (data.req) { sel = new Set(data.req.d || []); memo = data.req.memo || ''; }
+  else { sel = new Set(); memo = ''; }
+}
+function guessLang() {
+  const l = String((window.liff && liff.getLanguage && liff.getLanguage()) || navigator.language || 'ja').toLowerCase();
+  return l.startsWith('zh') ? 'zh' : l.startsWith('vi') ? 'vi' : (l.startsWith('tl') || l.startsWith('fil')) ? 'tl' : l.startsWith('en') ? 'en' : 'ja';
+}
+(async () => {
+  if (Q.get('p') === 'cal') { lang = LANGS.some(l => l[0] === Q.get('l')) ? Q.get('l') : (lang || guessLang()); render(); return; }
+  if (!lang) lang = guessLang();
+  render();
+  if (!CFG.API_URL || !CFG.LIFF_ID || !window.liff) { err = t('err_setup'); render(); return; }
+  try { await liff.init({ liffId: CFG.LIFF_ID }); } catch (e) { err = t('err_setup') + ' (' + (e && e.message || 'LIFF') + ')'; render(); return; }
+  if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+  const p2 = new URLSearchParams(location.search).get('p'); if (['form', 'view', 'info'].includes(p2)) page = p2;
+  idt = liff.getIDToken() || '';
+  try { data = await api('init'); ss('retried', null); afterLoad(); render(); }
+  catch (e) { return fail(e); }
+  try { if (liff.getFriendship) { const f = await liff.getFriendship(); friend = !!f.friendFlag; render(); } } catch (e) { /* 友だち状態がわからない時は出さない */ }
+})();
+}
+
+</script>
+</body></html>

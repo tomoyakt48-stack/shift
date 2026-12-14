@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>シフト ボス画面</title><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: 現場の事務道具。落ち着いて、迷わず読める
+   IDEA: 店の年間カレンダー表（色付きの名前マス・ピンクの定休行・週の青線）をスマホで読める台帳にしたもの
+   PICTURE: 休みの一覧そのもの。休む人はシートと同じグループ色のチップ
+   COLOUR/TYPE: 白地、表の青と赤、グループ色はシートどおり。BIZ UDPゴシック
+   LAYOUT: 上に月と画面切替、中身、下に操作バー */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171c);--ink:light-dark(#191a1e,#eaebef);--sub:light-dark(#5b6070,#a4a9b7);--line:light-dark(#dde0e7,#2e323c);--soft:light-dark(#f3f4f7,#1e2129);--blue:light-dark(#1f3fd8,#8fa1ff);--red:light-dark(#c40000,#ff7f7f);--amber:light-dark(#8f6300,#f2c35e);--ok:light-dark(#3a7526,#93d47c);--tk:light-dark(#f8d8d8,#45272b);--kk:light-dark(#d4f3ca,#21392a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "BIZ UDPGothic",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:3px;background:var(--c);color:#1a1a1a;border-radius:6px;padding:3px 7px;font-size:14px;font-weight:700;line-height:1.35;border:0;white-space:nowrap}
+.chip i{font-style:normal;font-size:11px;background:#fff;border-radius:4px;padding:0 3px;line-height:1.4}.chip i.tS{color:#c40000}.chip i.tY{color:#1f3fd8}.chip i.tW{color:#1d6b10}
+.chip.w{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--c)}.chip.bd{box-shadow:0 0 0 2px var(--red)}.chip i.lk{width:6px;height:6px;padding:0;border-radius:50%;background:#1a1a1a}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 2px;max-width:760px;margin:0 auto}
+h1{font-size:21px;margin:0;line-height:1.2}h1 span{font-size:14px;color:var(--sub);font-weight:400;margin-left:6px}
+.tbr{display:flex;align-items:center;gap:8px;flex:none}.tbr .stat{max-width:9em;overflow:hidden;text-overflow:ellipsis}.tdb{white-space:nowrap}.tdb{height:36px;padding:0 14px;border-radius:18px;border:2px solid var(--blue);background:none;color:var(--blue);font-weight:700;font-size:14px}
+.stat{font-size:12px;color:var(--sub);white-space:nowrap}.stat.err{color:var(--red)}
+.mon,.vw{display:flex;gap:6px;max-width:760px;margin:0 auto}
+.mon{padding:6px 14px}
+.mon button{flex:1;height:38px;border:1px solid var(--line);background:var(--soft);border-radius:8px;font-weight:700}
+.mon button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.vw{padding:0 8px;gap:0}
+.vw button{flex:1;height:44px;border:0;background:none;border-bottom:3px solid transparent;font-weight:700;color:var(--sub);white-space:nowrap}
+.vw button[aria-pressed=true]{color:var(--ink);border-color:var(--blue)}
+.vw em{font-style:normal;color:#fff;background:var(--amber);border-radius:9px;padding:0 6px;font-size:12px;margin-left:3px}.vw em.r{background:var(--red)}
+
+
+main{max-width:760px;margin:0 auto;padding:4px 10px 100px}
+.note{font-size:13px;color:var(--sub);background:var(--soft);border-radius:8px;padding:8px 10px;margin:8px 0}
+.wk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:16px 0 0;border-top:3px solid var(--blue);padding:7px 2px 4px;font-size:13px;color:var(--sub)}
+.wk b{color:var(--ink);font-size:15px}
+.tag{font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);background:var(--soft)}.tag.no{color:var(--red);border-color:currentColor;background:none}.tag.r{color:#fff;background:var(--red);border-color:var(--red)}
+.day{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:4px 10px;align-items:center;width:100%;text-align:left;padding:9px 6px;border:0;border-bottom:1px solid var(--line);background:none;min-height:58px}
+.day.td{outline:3px solid var(--blue);outline-offset:-3px}.tdl{display:block;font-style:normal;font-size:10px;font-weight:700;color:#fff;background:var(--blue);border-radius:4px;margin-top:3px;padding:1px 0}.tag.now{background:var(--blue);color:#fff;border-color:var(--blue)}
+.day.tk{background:var(--tk)}.day.kk{background:var(--kk)}.day.bad{box-shadow:inset 5px 0 var(--red)}.day.warn{box-shadow:inset 5px 0 var(--amber)}
+.banner{border:2px dashed var(--blue);border-radius:10px;padding:12px;margin:10px 0;font-size:14px}.banner b{display:block;font-size:16px;margin-bottom:4px}
+.banner button{margin-top:8px;height:44px;padding:0 16px;border-radius:9px;border:0;background:var(--blue);color:#fff;font-weight:700}.day.hl{animation:hl 1.6s ease-out}
+@keyframes hl{from{box-shadow:inset 0 0 0 3px var(--blue)}to{box-shadow:inset 0 0 0 3px transparent}}
+.dt{text-align:center;line-height:1.1}.dt b{display:block;font-size:23px}.dt span{font-size:12px;font-weight:700}
+.sun{color:var(--red)}.sat{color:var(--blue)}
+.lab{font-size:12px;font-weight:700;margin-bottom:3px}.lab.m{color:var(--blue)}.lab.h,.lab.t{color:var(--red)}.lab.p{color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.none{font-size:13px;color:var(--sub)}
+.cnt{font-size:11px;color:var(--sub);text-align:right;line-height:1.35;white-space:nowrap}.cnt b{color:var(--ink);font-size:15px;margin-left:2px}
+.dis{grid-column:2/4;font-size:12px;line-height:1.45}.dis span{display:block}.r{color:var(--red)}.y{color:var(--amber)}.a{color:var(--ok)}
+.empty{text-align:center;padding:40px 10px}.empty b{display:block;font-size:20px;margin-bottom:8px}
+
+
+.tw{overflow:auto;max-height:calc(100dvh - 196px);border:1px solid var(--line);border-radius:8px;margin-top:8px}
+table.g{border-collapse:separate;border-spacing:0;font-size:14px}
+.g th,.g td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;padding:0;height:36px;min-width:38px}
+.g thead th{position:sticky;top:0;z-index:2;background:var(--c,var(--soft));color:#1a1a1a;font-size:11px;height:40px;padding:0 2px;white-space:nowrap}
+.g .sd{position:sticky;left:0;z-index:1;background:var(--bg);min-width:46px;font-weight:700;line-height:1.05;font-size:15px}
+.g .sd small{display:block;font-size:10px}.g .sd.mt small{color:var(--blue)}.g .sd.bad{box-shadow:inset 4px 0 var(--red)}
+.g thead .sd{z-index:3;background:var(--soft);color:var(--ink)}
+.g td.on{background:var(--c);color:#1a1a1a;font-weight:700;position:relative}.g td.on.tS{color:#c40000}.g td.on.tY{color:#1f3fd8}
+.g td.bd{box-shadow:inset 0 0 0 3px var(--red)}.g td.cu{font-size:10px;line-height:1.1}.g td.wk2{color:#1d6b10;font-weight:700;background:var(--bg)}.g .sd.warn{box-shadow:inset 4px 0 var(--amber)}
+.g td.on.lk::after{content:"";position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:50%;background:#1a1a1a}
+.g td.e{cursor:pointer}.g td.fx{color:var(--sub);font-size:11px}.g td.n{font-size:11px;color:var(--sub);min-width:44px}
+.g tr.tk>*{background:var(--tk)}.g tr.kk>*{background:var(--kk)}.g tr.wt>*{border-top:3px solid var(--blue)}
+.cwh{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:10px;font-size:12px;font-weight:700;text-align:center;background:#222;color:#fff;border-radius:6px;padding:3px 0}
+.cws{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 4px;font-size:13px}
+.q{padding:1px 8px;border-radius:9px;font-weight:700;font-size:12px;color:#1a1a1a}.q.q2{background:#ff9900}.q.q1{background:#ff6b6b}.q.q0{background:#00e5e5}
+.cw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.cd{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:6px;padding:0 0 3px;background:var(--bg);min-height:110px;text-align:center;overflow:hidden;font:inherit}
+.cd.td{box-shadow:0 0 0 3px var(--blue)}.cd.td .ch{background:var(--blue)!important;color:#fff!important}.wc.td{box-shadow:0 0 0 3px var(--blue)}
+.cd.tkb{background:var(--tk)}.cd.kkb{background:var(--kk)}.cd.out{opacity:.55}.cd.bad{border:2px solid var(--red)}.cd.warn{border-color:var(--amber)}
+.ch{display:block;font-weight:700;font-size:13px;padding:2px 0;color:#1a1a1a;background:#9fc5e8;line-height:1.25}.ch small{display:block;font-size:9px}
+.ch.sun{background:#ffff00}.ch.tk{background:#ff3b3b;color:#fff}.ch.mt{background:#ff9900}.ch.kk{background:#00e5e5}
+.cj{display:flex;flex-direction:column;gap:2px;padding:0 2px}
+.nm{display:block;border-radius:3px;font-size:11px;font-weight:700;line-height:16px;background:var(--c);color:#1a1a1a;white-space:nowrap;overflow:hidden;letter-spacing:-.3px}
+.nm small{display:block;font-size:9px;line-height:11px;font-weight:400}.nm.s{background:var(--d);color:#fff}.nm.g{background:#00e000}
+.nm.wk{background:var(--bg);color:var(--ok);box-shadow:inset 0 0 0 1px currentColor}.nm.bd{background:#ff4d4d!important;color:#fff!important}
+.sep{display:block;height:3px;background:var(--ink);margin:1px 2px;opacity:.75}
+.cm{display:block;font-size:10px;line-height:1.2;color:var(--ok);padding:0 2px;word-break:break-all}
+.cl{display:block;margin:auto;font-size:13px;font-weight:700;color:var(--red);writing-mode:vertical-rl;letter-spacing:4px}.kkb .cl{color:#00707a}
+.rem{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 12px}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.pick .chip{min-height:40px;padding:6px 10px;opacity:.5}.pick .chip[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--ink)}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sum div{background:var(--soft);border-radius:8px;padding:8px 4px;text-align:center}.sum b{display:block;font-size:24px;line-height:1.15}.sum span{font-size:12px;color:var(--sub)}
+.wl{font-size:13px;color:var(--sub);margin:14px 0 2px}
+.wrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 40px;gap:3px;margin:4px 0}
+.wc{border:1px solid var(--line);border-radius:6px;text-align:center;font-size:11px;padding:3px 0;line-height:1.25;background:none;min-height:46px}
+.wc b{display:block;font-size:14px}.wc.off{background:var(--c);color:#1a1a1a;border-color:transparent}.wc.tk{background:var(--tk)}.wc.kk{background:var(--kk)}.wc.out{opacity:.3}.wc.mt{border-color:var(--blue);border-width:2px}
+.wok{display:grid;place-items:center;font-weight:700;font-size:12px}.wok.ng{color:var(--red)}.wok.g{color:var(--ok)}
+.cs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.cs span{font-size:13px;padding:4px 10px;border-radius:14px;background:var(--soft)}
+.mh{font-size:14px;font-weight:700;margin:16px 0 2px;border-bottom:2px solid var(--blue);padding-bottom:3px}
+.iss{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.iss>button:first-child{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;text-align:left;border:0;background:none;padding:10px 4px;min-height:48px}
+.iss .lv{font-size:12px;font-weight:700}.iss small{display:block;color:var(--sub);font-size:12px}
+.ab{height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:13px;white-space:nowrap}.ab[aria-pressed=true]{background:var(--ok);color:#fff;border-color:var(--ok)}
+
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.bar div{display:flex;gap:8px;max-width:760px;margin:0 auto}
+.bar button{flex:1;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-weight:700;font-size:15px}
+.bar .pri{background:var(--blue);color:#fff;border-color:var(--blue)}.bar button:disabled{opacity:.45}
+.ov{position:fixed;inset:0;z-index:10;background:rgb(0 0 0/.42);display:flex;align-items:flex-end;justify-content:center}.ov[hidden]{display:none}
+.sh{background:var(--bg);width:100%;max-width:640px;max-height:90dvh;overflow:auto;border-radius:14px 14px 0 0;padding:0 14px calc(20px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sh header{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sh header b{font-size:19px}.x{height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-weight:700}
+.er{display:grid;grid-template-columns:78px minmax(0,1fr) 50px;gap:6px;align-items:center;padding:4px 0}.er.gs{border-top:1px dashed var(--line);margin-top:5px;padding-top:9px}
+.er .chip{justify-content:center}
+.seg{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{height:40px;border:0;background:none;border-right:1px solid var(--line);font-weight:700;font-size:14px;padding:0}
+.cx{margin:2px 0 8px 84px;display:grid;gap:6px}.cx input{width:100%;height:40px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);color:var(--ink)}
+.pre{display:flex;flex-wrap:wrap;gap:5px}.pre button{height:34px;padding:0 10px;border-radius:17px;border:1px solid var(--line);background:var(--soft);font-size:13px}
+.cat{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}.cat button{height:36px;border:0;background:none;font-size:13px;font-weight:700}.cat button.on{background:var(--ink);color:var(--bg)}.seg button:last-child{border-right:0}
+.seg button.on{background:var(--blue);color:#fff}
+.lkb{height:40px;border:1px solid var(--line);border-radius:8px;background:none;font-size:12px;font-weight:700}.lkb.on{background:var(--ink);color:var(--bg)}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0}
+.st{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:8px;padding:5px 0}
+.st.gs{border-top:1px dashed var(--line);margin-top:5px;padding-top:9px}
+.stp{display:flex;align-items:center;gap:6px}.stp button{width:44px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-weight:700;font-size:18px}.stp b{min-width:32px;text-align:center;font-size:18px}
+.rules{font-size:14px;padding-left:1.2em;margin:6px 0}.rules li{margin:3px 0}
+.rl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:2px 0}.rl.off .rlb{opacity:.45}
+.rlb{border:0;background:none;text-align:left;padding:8px 2px;min-height:48px}.rlb b{display:block;font-size:15px;line-height:1.4}.rlb small{color:var(--sub);font-size:12px}
+.rty{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:12px;margin:8px 0}.rty b{display:block;font-size:16px}.rty small{color:var(--sub);font-size:13px}
+.fl{font-size:13px;font-weight:700;color:var(--sub);margin:14px 0 6px}
+.wdb{min-width:46px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-weight:700}.wdb[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+#rtxt{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);resize:vertical}
+.hi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;min-height:56px}
+.hi .ht{font-size:13px;color:var(--sub);white-space:nowrap}.hi b{grid-column:1/3;font-size:15px;line-height:1.4}.hi small{grid-column:1/3;font-size:12px;color:var(--sub)}
+.hk{justify-self:start;font-size:11px;font-weight:700;padding:1px 8px;border-radius:9px;background:var(--soft);border:1px solid var(--line)}.hk.k-run{background:var(--blue);color:#fff;border-color:var(--blue)}.hk.k-restore{background:var(--ok);color:#fff;border-color:var(--ok)}.hk.k-rule{color:var(--amber);border-color:currentColor}
+.hnow{grid-column:1/3;justify-self:start;font-style:normal;font-size:11px;font-weight:700;color:var(--ok)}
+.hp{border-bottom:1px solid var(--line)}.hp summary{cursor:pointer;font-weight:700;font-size:16px;padding:14px 2px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.hp summary::-webkit-details-marker{display:none}.hp summary::after{content:"＋";color:var(--blue);font-weight:700}.hp[open] summary::after{content:"−"}
+.hp p,.hp ul,.hp ol{font-size:15px;line-height:1.7;margin:0 0 12px}.hp ul,.hp ol{padding-left:1.3em}.hp li{margin:3px 0}.hpb{margin:12px 0 4px}
+.ipr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;border-bottom:1px solid var(--line);padding:8px 2px;font-size:14px}.ipr small{display:block;color:var(--sub);font-size:12px}
+#pubCode,#impTxt{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);margin-top:8px}
+.big{width:100%;height:48px;border-radius:10px;border:0;background:var(--blue);color:#fff;font-weight:700;font-size:16px;margin-top:10px}
+.toast.err{background:var(--red);color:#fff}.big.sub{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;z-index:20;max-width:92vw}
+/* 履歴（見やすく） */
+.hday{position:sticky;top:-1px;z-index:1;background:var(--bg);font-weight:700;font-size:14px;padding:14px 2px 6px;border-bottom:2px solid var(--ink)}
+.hday small{margin-left:8px;font-size:12px;color:var(--blue)}
+.hi2{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 4px;font:inherit;color:inherit;cursor:pointer}
+.ht2{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;align-self:start;padding-top:1px}
+.hb2{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.hb2 b{font-size:15px;line-height:1.35}
+.hb2 .hs{font-size:12px;color:var(--sub);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb2 .hc{font-size:12px;color:var(--sub)}
+.hi2.quiet .ht2,.hi2.quiet b{color:var(--sub);font-weight:400}
+.hi2.now{background:var(--soft);border-radius:8px}
+.hgo{color:var(--sub);font-size:22px;line-height:1}
+.hk.k-clear{color:var(--red);border-color:currentColor}.hk.k-import{background:var(--amber);color:#fff;border-color:var(--amber)}.hk.k-auto{opacity:.7}
+.hcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.hcard b{font-size:16px;line-height:1.4}.hcard small{font-size:12px;color:var(--sub)}
+.hm{border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}
+.hm summary{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;font-weight:700;background:var(--soft);cursor:pointer}
+.hm summary span{font-weight:400;color:var(--sub);font-size:13px}
+.hdd{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;padding:8px 10px;border-top:1px solid var(--line)}
+.hdd b{font-size:13px;padding-top:2px}.hdd b.sun{color:var(--red)}.hdd b.sat{color:var(--blue)}
+.hdd>div{display:flex;flex-direction:column;gap:5px}
+.hcg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.hcg i{font-style:normal;font-weight:700;min-width:54px}
+.hv{padding:1px 8px;border-radius:6px;font-size:12px;line-height:1.6}
+.hv.a{background:var(--soft);color:var(--sub)}.hv.b{background:light-dark(#e3eaff,#26305a);color:var(--blue);font-weight:700}.har{color:var(--sub);font-size:12px}
+.big.red{background:var(--red);border-color:var(--red);color:#fff}.big.danger{color:var(--red);border-color:var(--red)}
+.banner.warn{border-color:var(--red)}
+.lnk2{display:block;width:100%;border:0;background:none;color:var(--blue);text-decoration:underline;font-size:14px;padding:10px 0;text-align:center;cursor:pointer}
+.hi2 .hnow{grid-column:auto;justify-self:end;align-self:center;margin:0;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--ok);border-radius:9px;padding:2px 8px}
+
+/* ボス画面（PC）用の追加 */
+body.out .top nav,body.out .bar,body.out #bToday{display:none}
+.login{max-width:360px;margin:56px auto;display:grid;gap:10px}
+.login b{font-size:22px}.login label{font-size:14px;color:var(--sub)}
+.login input{height:54px;font:inherit;font-size:26px;letter-spacing:8px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.mon button small.ms{display:block;font-size:10px;font-weight:400;line-height:1.15}
+.ms.pub{color:var(--ok)}.ms.chg{color:var(--red);font-weight:700}.ms.draft{color:var(--amber)}.ms.none{color:var(--sub)}
+.mon button[aria-pressed=true] .ms{color:#fff}
+.mon button{height:auto;min-height:40px;padding:3px 0}
+.bar em{font-style:normal;color:#fff;background:var(--amber);border-radius:9px;padding:0 6px;font-size:12px;margin-left:4px}.bar em.r{background:var(--red)}
+.pm{display:grid;grid-template-columns:28px 48px minmax(0,1fr) auto;align-items:center;gap:6px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.pm input{width:20px;height:20px;margin:0}.pm.dis{opacity:.45;cursor:default}.pm .ms{font-size:13px}.pm small{font-size:12px}
+pre.msg{white-space:pre-wrap;font:14px/1.6 "BIZ UDPGothic",system-ui,sans-serif;background:var(--soft);border-radius:10px;padding:10px 12px;margin:6px 0;border:1px solid var(--line);max-height:320px;overflow:auto}
+.banner.ok{border-color:var(--ok);border-style:solid}
+.rqd{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:6px 2px}.rqd>span{display:flex;flex-wrap:wrap;gap:4px}.rqd small{font-size:11px}
+.lnk{border:0;background:none;color:var(--blue);font-weight:700;text-align:left;padding:4px 0;text-decoration:underline;font-size:14px}
+.ln{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.ln small{display:block;color:var(--sub);font-size:12px}.ln.gs{border-top:1px dashed var(--line)}
+.ipr small b.y{font-weight:700}
+.sw>.ab{flex:none}
+@media (max-width:480px){.bar button{font-size:13px;padding:0 2px}.bar div{gap:5px}}
+@media (min-width:900px){
+  .tb,.mon,.vw,main,.bar div{max-width:1060px}
+  .ov{align-items:center}.sh{border-radius:14px;max-height:88vh;max-width:720px}
+  .cd{min-height:130px}.nm{font-size:13px;line-height:19px}.nm small{font-size:10px}
+  .ch{font-size:14px}
+}
+/* 履歴（見やすく） */
+.hday{position:sticky;top:-1px;z-index:1;background:var(--bg);font-weight:700;font-size:14px;padding:14px 2px 6px;border-bottom:2px solid var(--ink)}
+.hday small{margin-left:8px;font-size:12px;color:var(--blue)}
+.hi2{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 4px;font:inherit;color:inherit;cursor:pointer}
+.ht2{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;align-self:start;padding-top:1px}
+.hb2{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.hb2 b{font-size:15px;line-height:1.35}
+.hb2 .hs{font-size:12px;color:var(--sub);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb2 .hc{font-size:12px;color:var(--sub)}
+.hi2.quiet .ht2,.hi2.quiet b{color:var(--sub);font-weight:400}
+.hi2.now{background:var(--soft);border-radius:8px}
+.hgo{color:var(--sub);font-size:22px;line-height:1}
+.hk.k-clear{color:var(--red);border-color:currentColor}.hk.k-import{background:var(--amber);color:#fff;border-color:var(--amber)}.hk.k-auto{opacity:.7}
+.hcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+.hcard b{font-size:16px;line-height:1.4}.hcard small{font-size:12px;color:var(--sub)}
+.hm{border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}
+.hm summary{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;font-weight:700;background:var(--soft);cursor:pointer}
+.hm summary span{font-weight:400;color:var(--sub);font-size:13px}
+.hdd{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;padding:8px 10px;border-top:1px solid var(--line)}
+.hdd b{font-size:13px;padding-top:2px}.hdd b.sun{color:var(--red)}.hdd b.sat{color:var(--blue)}
+.hdd>div{display:flex;flex-direction:column;gap:5px}
+.hcg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.hcg i{font-style:normal;font-weight:700;min-width:54px}
+.hv{padding:1px 8px;border-radius:6px;font-size:12px;line-height:1.6}
+.hv.a{background:var(--soft);color:var(--sub)}.hv.b{background:light-dark(#e3eaff,#26305a);color:var(--blue);font-weight:700}.har{color:var(--sub);font-size:12px}
+.big.red{background:var(--red);border-color:var(--red);color:#fff}.big.danger{color:var(--red);border-color:var(--red)}
+.banner.warn{border-color:var(--red)}
+.lnk2{display:block;width:100%;border:0;background:none;color:var(--blue);text-decoration:underline;font-size:14px;padding:10px 0;text-align:center;cursor:pointer}
+.hi2 .hnow{grid-column:auto;justify-self:end;align-self:center;margin:0;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--ok);border-radius:9px;padding:2px 8px}
+
+</style></head><body class="out">
+<header class="top">
+  <div class="tb"><h1>シフト<span>ボス画面・2027年1〜5月</span></h1><span class="tbr"><span id="stat" class="stat"></span><button id="bToday" class="tdb">今日</button></span></div>
+  <nav class="mon" id="mon" aria-label="月"></nav>
+  <nav class="vw" id="vw" aria-label="表示"></nav>
+</header>
+<main id="main"></main>
+<nav class="bar"><div><button class="pri" id="bGen">仮作成</button><button id="bReq">休み希望</button><button id="bPub">公開・通知</button><button id="bSet">設定</button><button id="bHist">履歴</button></div></nav>
+<div class="ov" id="ov" hidden><div class="sh" id="sh" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script>
+{
+const S = window.Shift, P = S.PERIOD, MEM = S.MEMBERS, T = S.TYPES, CFG = window.SHIFT_CONFIG || {};
+const st = { a: {}, lock: {}, ok: {}, sk: {}, made: {}, memo: {}, rules: [] };
+const dirty = {}, saving = {}, timers = {}, vers = {};
+let keepScroll = true, mode = 'start', readOnly = false, saveErr = '', stale = false, cur = null, issues = [], K = '', loginMsg = '';
+let pub = null, conf = null, members = [], reqs = [], quota = null;
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem('shift.' + k); localStorage.setItem('shift.' + k, v); } catch (e) { return null; } };
+let view = ['day', 'cal', 'person', 'check'].includes(ls('view')) ? ls('view') : 'cal';
+// 今日（期間外なら一番近い日）とその週。開いたときはここを表示する
+const TD = S.localToday(), FD = TD < P.start ? P.start : TD > P.end ? P.end : TD, FW = S.weekStart(FD), TW = S.weekStart(TD);
+let month = FD.slice(0, 7);
+let person = MEM.some(m => m.n === ls('person')) ? ls('person') : MEM[0].n;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const G = m => S.GROUPS[m.g].bg, byN = {}; MEM.forEach(m => byN[m.n] = m);
+const MO = S.model(P), daysOfMonth = m => MO.days.filter(d => d.startsWith(m));
+const wc = d => (S.dow(d) === 0 || S.HOLI[d]) ? 'sun' : S.dow(d) === 6 ? 'sat' : '';
+const target = n => st.sk[n] != null ? +st.sk[n] : byN[n].sk;
+const ym = d => d.slice(0, 7), mn = m => +m.slice(5) + '月';
+const val = (d, n) => (st.a[d] || {})[n] || '';
+const PRE = [['特休', 'o'], ['慶弔', 'o'], ['午前休', 'w'], ['午後休', 'w'], ['研修', 'w'], ['出張', 'w']];
+function toast(t, err) { const e = $('#toast'); e.textContent = t; e.className = 'toast' + (err ? ' err' : ''); e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, err ? 6000 : 3600); }
+function chip(m, v, lk, bd) {
+  const x = S.pv(v); if (!x) return '';
+  const tag = x.c === 'K' ? '' : x.c === 'O' || x.c === 'M' ? esc(x.label.slice(0, 4)) : x.label;
+  return `<span class="chip${x.off ? '' : ' w'}${bd ? ' bd' : ''}" style="--c:${G(m)}">${esc(m.n)}${tag ? `<i class="t${x.c}">${tag}</i>` : ''}${lk ? '<i class="lk" title="固定"></i>' : ''}</span>`;
+}
+const DT = ['group', 'count', 'meet', 'meetwk', 'closed', 'rule'];
+const badSet = lv => { const s = new Set(); issues.filter(x => lv.includes(x.lv) && x.ns).forEach(x => x.ns.forEach(n => s.add(x.d + '|' + n))); return s; };
+function pick(obj, m) { const r = {}; for (const k in obj) if (k.startsWith(m)) r[k] = obj[k]; return r; }
+function canon(x) { if (Array.isArray(x)) return '[' + x.map(canon).join(',') + ']'; if (x && typeof x === 'object') return '{' + Object.keys(x).sort().map(k => JSON.stringify(k) + ':' + canon(x[k])).join(',') + '}'; return JSON.stringify(x); }
+function hashOf(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); }
+const fmtD = d => S.mdw(d);
+
+/* ---- サーバー（スプレッドシート）とのやりとり ---- */
+async function api(a, d) {
+  if (!CFG.API_URL) { const e = new Error('config'); e.code = 'config'; throw e; }
+  let r = null;
+  for (let i = 0; i < 2 && !r; i++) {
+    try {
+      const res = await fetch(CFG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ a, d: d || {}, k: K }) });
+      r = await res.json();
+    } catch (e) { if (i) { const x = new Error('net'); x.code = 'net'; throw x; } await new Promise(z => setTimeout(z, 900)); }
+  }
+  if (!r.ok) { if (r.err === 'login' && a !== 'login') logout('時間がたったので、もう一度番号を入れてください'); const x = new Error(r.msg || r.err); x.code = r.err; throw x; }
+  return r;
+}
+const errText = e => e && e.code === 'net' ? 'つながりませんでした。電波を確かめてもう一度どうぞ' : e && e.code === 'config' ? 'config.js の API_URL が入っていません' : e && e.code === 'login' ? 'もう一度番号を入れてください' : 'うまくいきませんでした（' + ((e && (e.message || e.code)) || '') + '）';
+
+/* ---- 月の状態：未作成／未公開／公開中／公開後に変更 ---- */
+function mstate(m) {
+  if (!st.made[m]) return 'none';
+  const p = pub && pub.months && pub.months[m]; if (!p) return 'draft';
+  return canon({ a: pick(st.a, m), memo: pick(st.memo, m) }) === canon({ a: p.a || {}, memo: p.memo || {} }) ? 'pub' : 'chg';
+}
+const MSL = { none: '未作成', draft: '未公開', pub: '公開中', chg: '公開後に変更' };
+
+/* ---- 表示 ---- */
+function render() {
+  document.body.classList.toggle('out', mode !== 'ready' && mode !== 'loading');
+  if (mode === 'login' || mode === 'start' || mode === 'config' || mode === 'error') { $('#main').innerHTML = loginView(); const i = $('#pass'); if (i) i.focus(); status(); return; }
+  issues = S.check(P, MEM, st);
+  const open = issues.filter(x => x.lv !== 'a'), red = open.some(x => x.lv === 'r');
+  $('#mon').innerHTML = P.months.map(m => { const s = mstate(m); return `<button data-m="${m}" aria-pressed="${m === month}">${mn(m)}<small class="ms ${s}">${MSL[s]}</small></button>`; }).join('');
+  $('#vw').innerHTML = [['day', '日ごと'], ['cal', 'カレンダー'], ['person', '人ごと'], ['check', '確認']].map(([k, t]) =>
+    `<button data-v="${k}" aria-pressed="${k === view}">${t}${k === 'check' && open.length ? `<em class="${red ? 'r' : ''}">${open.length}</em>` : ''}</button>`).join('');
+  $('#bGen').textContent = st.made[month] ? '作り直す' : '仮作成';
+  const nr = reqs.filter(r => !r.imp).length; $('#bReq').innerHTML = '休み希望' + (nr && conf && conf.target === month ? `<em>${nr}</em>` : '');
+  const chg = P.months.some(m => mstate(m) === 'chg'); $('#bPub').innerHTML = '公開・通知' + (chg ? '<em class="r">!</em>' : '');
+  status();
+  const tw = $('.tw'), sx = tw ? [tw.scrollLeft, tw.scrollTop] : null;
+  $('#main').innerHTML = mode === 'loading' ? '<p class="note">読み込み中…（スプレッドシートから読んでいます）</p>'
+    : (stale ? '<div class="banner"><b>ほかの画面で変更されています</b>このまま直すと上書きしてしまうので、読み込み直してください。<br><button data-act="reload">読み込み直す</button></div>' : '')
+    + (view === 'day' ? vDay() : view === 'cal' ? vCal() : view === 'person' ? vPerson() : vCheck());
+  const tw2 = $('.tw'); if (tw2 && sx && keepScroll) { tw2.scrollLeft = sx[0]; tw2.scrollTop = sx[1]; } keepScroll = true;
+  if (cur) drawSheet();
+}
+function loginView() {
+  if (mode === 'config') return '<div class="login"><b>はじめの設定がまだです</b><p class="note">GitHubに置いた config.js の API_URL に、Apps Script のウェブアプリのURLを入れてください（手順書の⑤）。</p></div>';
+  if (mode === 'start') return '<div class="login"><p class="note">読み込み中…</p></div>';
+  return `<form class="login" id="lf"><b>シフト　ボス画面</b><label for="pass">番号を入れてください</label>
+    <input id="pass" type="password" inputmode="numeric" autocomplete="current-password" maxlength="20">
+    <button class="big" type="submit">開く</button>${loginMsg ? `<p class="note r">${esc(loginMsg)}</p>` : ''}</form>`;
+}
+function status() {
+  const e = $('#stat'); e.classList.toggle('err', !!saveErr);
+  e.textContent = saveErr ? saveErr : mode !== 'ready' ? (mode === 'loading' ? '読み込み中…' : '') : Object.values(saving).some(Boolean) || Object.values(dirty).some(Boolean) ? '保存中…' : '保存済み';
+}
+function banner() {
+  if (st.made[month] || mode !== 'ready') return '';
+  const n = reqs.filter(r => !r.imp).length, rq = conf && conf.target === month && n ? `<br>${mn(month)}の休み希望が${n}人分届いています。先に「休み希望」から取り込んでください。` : '';
+  return `<div class="banner"><b>${mn(month)}はまだ仮作成していません</b>決まっている休み（希望休・有給など）を先に入れてから押すと、残りを自動で埋めます。入れた休みはそのまま残ります。${rq}<br><button data-act="gen">${mn(month)}を仮作成</button></div>`;
+}
+function weeksOf(m) { const out = []; for (const d of daysOfMonth(m)) { const ws = S.weekStart(d); let w = out.find(x => x.ws === ws); if (!w) out.push(w = { ws, days: [] }); w.days.push(d); } return out; }
+function weekTag(ws) {
+  const mo = MO.wmap[ws]; if (!mo) return '';
+  if (mo.hasT) return '<span class="tag">定休あり</span>';
+  return `<span class="tag no">定休なし・${S.KAIGI[ws] ? esc(S.KAIGI[ws]) : S.HOLI[ws] ? '祝日' : '営業'}</span>`;
+}
+function vDay() {
+  const local = mode === 'local' ? '<p class="note">共有の保存につながっていないので、この画面で直しても保存されません。</p>' : '';
+  const bad = badSet(['r']);
+  return local + banner() + weeksOf(month).map(w => {
+    const short = issues.filter(x => x.lv === 'r' && x.t === 'week' && S.weekStart(x.d) === w.ws).map(x => x.p);
+    return `<div class="wk" id="w${w.ws}"><b>${S.md(w.ws)}(火)〜${S.md(S.add(w.ws, 6))}(月)</b>${w.ws === TW ? '<span class="tag now">今週</span>' : ''}${weekTag(w.ws)}${short.length ? `<span class="tag r">休み不足：${short.map(esc).join('・')}</span>` : ''}</div>` + w.days.map(d => dayRow(d, bad)).join('');
+  }).join('');
+}
+function dayRow(d, bad) {
+  const k = S.kind(d), w = S.dow(d), lab = S.label(d), dn = +d.slice(8), cl = S.closed(d), o = st.a[d] || {}, lk = st.lock[d] || {};
+  const dt = `<div class="dt ${wc(d)}"><b>${dn}</b><span>${S.WD[w]}</span>${d === TD ? '<em class="tdl">今日</em>' : ''}</div>`;
+  const di = issues.filter(x => x.d === d && DT.includes(x.t) && x.lv !== 'a' || x.d === d && x.lv === 'a');
+  const lvl = di.some(x => x.lv === 'r') ? ' bad' : di.some(x => x.lv === 'y') ? ' warn' : '';
+  const shown = MEM.filter(m => o[m.n] && S.pv(o[m.n]));
+  const chips = shown.map(m => chip(m, o[m.n], lk[m.n], bad.has(d + '|' + m.n))).join('');
+  const lc = k === 'M' ? 'm' : S.HOLI[d] || k === 'T' ? 'h' : k === 'P' ? 'p' : '';
+  const offs = cl ? [] : MEM.filter(m => S.isOffOn(d, o[m.n])), j = offs.filter(m => m.nat === 'jp').length, f = offs.length - j;
+  const labLine = (lab || st.ok[d]) ? `<div class="lab ${lc}">${esc(lab)}${st.ok[d] ? (lab ? '・' : '') + 'ボス承認済み' : ''}</div>` : '';
+  return `<button class="day${cl ? (k === 'T' ? ' tk' : ' kk') : ''}${lvl}${d === TD ? ' td' : ''}" id="d${d}" data-act="open" data-d="${d}">${dt}<div>${labLine}
+    <div class="chips">${chips || `<span class="none">${cl ? '全員休み' : '休みなし'}</span>`}</div>${st.memo[d] ? `<div class="lab p">メモ：${esc(st.memo[d])}</div>` : ''}</div>
+    <div class="cnt">${cl ? '' : `日本<b>${j}</b><br>外国<b>${f}</b>`}</div>${di.length ? `<div class="dis">${di.map(x => `<span class="${x.lv}">${x.lv === 'r' ? 'ルール外：' : ''}${esc(x.msg)}</span>`).join('')}</div>` : ''}</button>`;
+}
+function vCal() {
+  const bad = badSet(['r']), dl = {}; issues.filter(x => x.lv !== 'a' && DT.includes(x.t)).forEach(x => { dl[x.d] = dl[x.d] === 'r' || x.lv === 'r' ? 'r' : 'y'; });
+  const ORD = { K: 0, S: 1, Y: 2, O: 3, M: 4, W: 5 };
+  const ent = (d, nat) => (d < P.start || d > P.end) ? [] : MEM.filter(m => m.nat === nat && S.pv(val(d, m.n))).map(m => ({ m, x: S.pv(val(d, m.n)) })).sort((u, v) => ORD[u.x.c] - ORD[v.x.c]);
+  const nm = (e, d) => {
+    const x = e.x, g = S.GROUPS[e.m.g], bd = bad.has(d + '|' + e.m.n) ? ' bd' : '';
+    if (x.c === 'S') return `<span class="nm s${bd}" style="--d:${g.dk}">★${esc(e.m.n)}</span>`;
+    if (x.c === 'O' || x.c === 'M') return `<span class="nm g${bd}">${esc(e.m.n)}<small>${esc(x.label)}</small></span>`;
+    if (x.c === 'W') return `<span class="nm wk${bd}">${esc(e.m.n)}<small>出勤</small></span>`;
+    return `<span class="nm${bd}" style="--c:${g.bg}">${esc(e.m.n)}${x.c === 'Y' ? '<small>有給</small>' : ''}</span>`;
+  };
+  const rem = `<div class="mh">指定公休の残り（5/31まで）</div><div class="rem">${MEM.map(m => { const r = target(m.n) - S.stats(P, MEM, st, m.n).S; return `<span class="chip" style="--c:${G(m)}">${esc(m.n)}<i class="${r < 0 ? 'tS' : ''}">${r}</i></span>`; }).join('')}</div>`;
+  const weeks = weeksOf(month).map(w => {
+    const days = [0, 1, 2, 3, 4, 5, 6].map(i => S.add(w.ws, i)), mo = MO.wmap[w.ws];
+    const J = days.map(d => ent(d, 'jp')), F = days.map(d => ent(d, 'fr'));
+    const hj = Math.max(2, ...J.map(e => e.length)) * 18, hf = Math.max(1, ...F.map(e => e.length)) * 18;
+    const short = issues.filter(x => x.lv === 'r' && x.t === 'week' && S.weekStart(x.d) === w.ws).map(x => x.p);
+    const q = mo.req >= 2 ? ['q2', '公休2日'] : mo.req === 1 ? ['q1', '公休1日＋定休1日'] : ['q0', '公休0日'];
+    const cells = days.map((d, i) => {
+      const k = S.kind(d), cl = S.closed(d), inP = d >= P.start && d <= P.end;
+      const hc = k === 'T' ? 'tk' : k === 'P' ? 'kk' : k === 'M' ? 'mt' : (S.dow(d) === 0 || S.HOLI[d]) ? 'sun' : '';
+      const head = `<span class="ch ${hc}">${S.md(d)}${d === TD ? '<small>今日</small>' : k === 'M' ? '<small>会議</small>' : ''}</span>`, tdc = d === TD ? ' td' : '';
+      const memo = st.memo[d] ? `<span class="cm">${esc(st.memo[d])}</span>` : '';
+      if (cl && !J[i].length && !F[i].length) return `<button class="cd ${k === 'T' ? 'tkb' : 'kkb'}${inP ? '' : ' out'}${tdc}" ${inP ? `data-act="open" data-d="${d}"` : 'disabled'}>${head}<span class="cl">${k === 'T' ? '定休日' : '有給休暇'}</span>${memo}</button>`;
+      return `<button class="cd${cl ? (k === 'T' ? ' tkb' : ' kkb') : ''}${dl[d] === 'r' ? ' bad' : dl[d] ? ' warn' : ''}${tdc}" data-act="open" data-d="${d}">${head}<span class="cj" style="min-height:${hj}px">${J[i].map(e => nm(e, d)).join('')}</span><span class="sep"></span><span class="cj" style="min-height:${hf}px">${F[i].map(e => nm(e, d)).join('')}</span>${memo}</button>`;
+    }).join('');
+    return `<div class="cws" id="w${w.ws}"><b>${S.md(w.ws)}〜${S.md(S.add(w.ws, 6))}</b>${w.ws === TW ? '<span class="tag now">今週</span>' : ''}<span class="q ${q[0]}">${q[1]}</span>${short.length ? `<span class="tag r">休み不足：${short.map(esc).join('・')}</span>` : ''}</div><div class="cw">${cells}</div>`;
+  }).join('');
+  return banner() + `<div class="cwh">${['火', '水', '木', '金', '土', '日', '月'].map(x => `<span>${x}</span>`).join('')}</div>` + weeks
+    + '<p class="note">上が日本籍、黒い線の下が外国籍。★＝指定公休、緑＝研修・健診など。赤い枠・赤いマスはルールに合っていないところ。日付をタップすると入力できます。</p>' + rem;
+}
+function vPerson() {
+  const m = byN[person], x = S.stats(P, MEM, st, person), tg = target(person);
+  const pick = `<div class="pick">${MEM.map(p => `<button class="chip" style="--c:${G(p)}" data-act="pick" data-n="${esc(p.n)}" aria-pressed="${p.n === person}">${esc(p.n)}</button>`).join('')}</div>`;
+  const sum = `<div class="sum"><div><b>${x.K}</b><span>公休</span></div><div><b class="${x.S > tg ? 'r' : ''}">${x.S}/${tg}</b><span>指定公休</span></div><div><b>${x.Y + x.O}</b><span>有給・他</span></div><div><b class="${x.run >= 7 ? 'r' : ''}">${x.run}</b><span>最長連勤</span></div></div>`;
+  const weeks = weeksOf(month).map(w => {
+    let rest = 0;
+    const cells = [0, 1, 2, 3, 4, 5, 6].map(i => {
+      const d = S.add(w.ws, i), kd = S.kind(d), inP = d >= P.start && d <= P.end, v = inP ? val(d, person) : '', xx = S.pv(v), cl = S.closed(d);
+      if (cl ? (!inP || S.isOffOn(d, v)) : v === 'K') rest++;
+      const off = inP && !cl && xx && xx.off;
+      const c = !inP ? 'out' : cl ? (kd === 'T' ? 'tk' : 'kk') : off ? 'off' : '';
+      const lab = xx ? esc(xx.label.slice(0, 2)) : cl ? (kd === 'T' ? '定' : '計') : '';
+      return `<button class="wc ${c} ${kd === 'M' ? 'mt' : ''}${d === TD ? ' td' : ''}" ${inP ? `data-act="open" data-d="${d}"` : 'disabled'}${off ? ` style="--c:${G(m)}"` : ''}><span class="${wc(d)}">${S.WD[S.dow(d)]}</span><b>${+d.slice(8)}</b>${lab}</button>`;
+    }).join('');
+    const full = w.days.every(d => st.made[ym(d)]) && MO.wmap[w.ws].days.every(d => st.made[ym(d)]);
+    const ok = rest === 2 ? '<span class="wok g">OK</span>' : rest < 2 ? `<span class="wok ${full ? 'ng' : ''}">${full ? '不足' : '未'}</span>` : '<span class="wok ng">多い</span>';
+    return `<div class="wl">${S.md(w.ws)}〜${S.md(S.add(w.ws, 6))}　定休含め休み ${rest}/2日</div><div class="wrow">${cells}${ok}</div>`;
+  }).join('');
+  const pi = issues.filter(x => x.p === person && x.lv !== 'a');
+  return pick + sum + (pi.length ? `<div class="note">${pi.map(x => `<span class="${x.lv}" style="display:block">${esc(x.msg)}</span>`).join('')}</div>` : '') + `<div class="mh">${mn(month)}</div>` + weeks;
+}
+function vCheck() {
+  const n = lv => issues.filter(x => x.lv === lv).length, lvN = { r: 'ルール外', y: '確認', a: '承認済' };
+  const head = `<div class="cs"><span class="r">ルール外 ${n('r')}</span><span class="y">確認 ${n('y')}</span><span class="a">承認済み ${n('a')}</span></div>`;
+  const madeList = P.months.filter(m => st.made[m]);
+  const note = `<p class="note">作成済みの月（${madeList.length ? madeList.map(mn).join('・') : 'まだなし'}）を見ています。未作成の月は、入れた休み同士の重なりだけ見ます。</p>`;
+  if (!issues.length) return head + note + '<p class="note">問題は見つかりませんでした。</p>';
+  return head + note + P.months.map(m => { const its = issues.filter(x => x.d.startsWith(m)); if (!its.length) return '';
+    return `<div class="mh">${mn(m)}</div>` + its.map(x => {
+      const ap = ['group', 'count', 'rule'].includes(x.t);
+      return `<div class="iss"><button data-act="${x.p ? 'goP' : 'open'}" data-d="${x.d}" data-n="${esc(x.p || '')}"><span><span class="lv ${x.lv}">${lvN[x.lv]}</span><small>${S.mdw(x.d)}</small></span><span>${esc(x.msg)}</span></button>${ap ? `<button class="ab" data-act="appr" data-d="${x.d}" aria-pressed="${!!st.ok[x.d]}">${st.ok[x.d] ? '承認済み' : 'ボス承認'}</button>` : ''}</div>`;
+    }).join(''); }).join('') + '<p class="note">「ボス承認」は、その日の同じ色の重なり・人数オーバーをOKにします。</p>';
+}
+
+/* ---- 下から出る画面 ---- */
+function openSheet(c) { cur = c; $('#ov').hidden = false; drawSheet(); }
+function closeSheet() { const was = cur && cur.t; cur = null; $('#ov').hidden = true; if (was === 'day' && editedSince) recordEdits(); }
+const hd = (t, back) => `<header><b>${t}</b><button class="x" data-act="${back || 'close'}">${back ? '戻る' : '閉じる'}</button></header>`;
+function drawSheet() {
+  const sh = $('#sh'); let h = '';
+  if (cur.t === 'day') {
+    const d = cur.d, cl = S.closed(d), lk = st.lock[d] || {};
+    const di = issues.filter(x => x.d === d && DT.includes(x.t));
+    const wkI = issues.filter(x => x.t === 'week' && x.lv === 'r' && S.weekStart(x.d) === S.weekStart(d));
+    const rq = reqs.filter(r => conf && ym(d) === conf.target && r.d.includes(d)).map(r => r.n);
+    h = hd(`${S.mdw(d)} ${esc(S.label(d))}`);
+    if (di.length || wkI.length) h += `<div class="note">${di.concat(wkI).map(x => `<span class="${x.lv}" style="display:block">${x.lv === 'r' ? 'ルール外：' : ''}${esc(x.msg)}</span>`).join('')}</div>`;
+    if (rq.length) h += `<div class="note">この日の休み希望：${rq.map(esc).join('・')}</div>`;
+    h += `<div class="cx" style="margin:10px 0"><input data-act="memo" data-d="${d}" value="${esc(st.memo[d] || '')}" maxlength="60" aria-label="この日のメモ" placeholder="この日のメモ（例：齋藤ま健診）"></div>`;
+    if (!cl) h += `<div class="sw"><span>この日の重なり・人数はボス承認済み</span><button class="ab" data-act="appr" data-d="${d}" aria-pressed="${!!st.ok[d]}">${st.ok[d] ? '承認済み' : '承認する'}</button></div>`;
+    else h += '<p class="note">お店が休みの日です。出勤する人がいれば「出勤」を選んでください。</p>';
+    const opts = cl ? [['', '休み'], ['W', '出勤'], ['X', '他']] : [['', '出勤'], ['K', '公'], ['S', '指'], ['Y', '有'], ['X', '他']];
+    let pg = '';
+    h += MEM.map(m => {
+      const v = val(d, m.n), x = S.pv(v), cu = x && (x.c === 'O' || x.c === 'M'), gs = pg && pg !== m.g; pg = m.g;
+      const sel = cu ? 'X' : v;
+      let r = `<div class="er${gs ? ' gs' : ''}"><span class="chip" style="--c:${G(m)}">${esc(m.n)}${rq.includes(m.n) ? '<i>希望</i>' : ''}</span><div class="seg" style="--n:${opts.length}">${opts.map(([o, t]) => `<button data-act="set" data-d="${d}" data-n="${esc(m.n)}" data-t="${o}" class="${sel === o ? 'on' : ''}">${t}</button>`).join('')}</div><button class="lkb ${lk[m.n] ? 'on' : ''}" data-act="lock" data-d="${d}" data-n="${esc(m.n)}" aria-pressed="${!!lk[m.n]}">固定</button></div>`;
+      if (cu) r += `<div class="cx"><input data-act="txt" data-d="${d}" data-n="${esc(m.n)}" value="${esc(x.label)}" maxlength="12" aria-label="${esc(m.n)}の内容" placeholder="内容（例：特休・研修）">
+        <div class="pre">${PRE.map(([t, c]) => `<button data-act="pre" data-d="${d}" data-n="${esc(m.n)}" data-v="${c}:${t}">${t}</button>`).join('')}</div>
+        <div class="cat"><button data-act="cat" data-d="${d}" data-n="${esc(m.n)}" data-v="o" class="${x.off ? 'on' : ''}">休み扱い</button><button data-act="cat" data-d="${d}" data-n="${esc(m.n)}" data-v="w" class="${x.off ? '' : 'on'}">出勤扱い</button></div></div>`;
+      return r;
+    }).join('');
+    h += '<p class="note">入れた人は「固定」になり、仮作成・作り直しでも動きません。固定を外すと自動に任せます。「他」は特休・研修など自由に書けます。</p>';
+  } else if (cur.t === 'gen' && cur.ask === 'clrall') {
+    h = hd(`${mn(month)}を全部消す`) + `<div class="banner warn"><b>${mn(month)}の入力を全部消します</b>休み・固定・ボス承認・メモがすべて消えて、未作成にもどります。ほかの月はそのままです。消す前の状態は「履歴」に残るので、あとで戻せます。${mstate(month) === 'pub' || mstate(month) === 'chg' ? '<br>スタッフに公開している内容は、もう一度「公開・通知」するまで変わりません。' : ''}</div>
+      <button class="big red" data-act="clrallyes">${mn(month)}を全部消す</button><button class="big sub" data-act="clrallno">やめる</button>
+      <p class="note">消したあとは、下の「休み希望」から「全部消して、休み希望から作る」で作り直せます。</p>`;
+  } else if (cur.t === 'gen') {
+    const made = st.made[month];
+    h = hd(`${mn(month)}を${made ? '作り直す' : '仮作成'}`) + `
+      <p>${mn(month)}の空いているところを自動で埋めます。「固定」の休み（取り込んだ休み希望も固定です）、有給・「他」の入力、ボス承認、ほかの月はそのまま残ります。今の状態は「履歴」に残るので、あとで戻せます。</p>
+      <ul class="rules"><li>週（火〜月）に定休日を含めて2日休み</li><li>1日の休みは日本籍・外国籍それぞれ公休2人＋指定公休か有給1人まで</li><li>定休がない週は1日の人数が増え、会議を休む人も出ます</li><li>同じ色は重ねない（ピンクは2人出勤、齊藤ひ・菅井のどちらかは出勤）</li><li>指定公休は会議の週を避け、5/31までに残りを月ごとに分けて入れる</li>${st.rules.filter(r => r.on !== false).map(r => `<li>追加：${esc(S.ruleDesc(r))}</li>`).join('')}</ul>
+      ${mstate(month) === 'pub' || mstate(month) === 'chg' ? '<p class="note r">この月はスタッフに公開しています。作り直しても、もう一度「公開・通知」するまでスタッフの画面は変わりません。</p>' : ''}
+      <button class="big" data-act="doGen"${cur.busy ? ' disabled' : ''}>${cur.busy ? '作っています…' : made ? '作り直す' : '仮作成する'}</button>
+      ${made ? `<button class="big sub" data-act="clr">自動で入れた分を消す（固定は残す）</button>` : ''}
+      ${monthHasData(month) ? `<button class="big sub danger" data-act="clrall">${mn(month)}を全部消す（固定も消す）</button>` : ''}`;
+  } else if (cur.t === 'rules') {
+    const c = conf || {}, regN = members.filter(m => m.reg).length;
+    h = hd('設定') + `<button class="big sub hpb" data-act="help">使い方（説明書）を見る</button>`;
+    h += `<div class="mh">休み希望の受付</div><p class="note">今は <b>${c.accepting ? mn(c.target) + '分' : 'なし'}</b> を受け付け中${c.accepting ? `（締切 ${esc(fmtD(c.deadline))}${c.today > c.deadline ? '・締め切りました' : ''}）` : ''}。締切の3日前と当日に、まだ出していない人へLINEでお知らせします。</p>
+      <div class="fl">受け付ける月</div><div class="seg" style="--n:6"><button data-act="cmonth" data-v="" class="${!c.month ? 'on' : ''}">自動<small style="display:block;font-size:10px;font-weight:400">来月</small></button>${P.months.map(m => `<button data-act="cmonth" data-v="${m}" class="${c.month === m ? 'on' : ''}">${mn(m)}</button>`).join('')}</div>
+      <div class="fl">締切日（受け付ける月の前の月の◯日）</div><div class="stp"><button data-act="cdday" data-v="-1" aria-label="早くする">−</button><b>${c.dday || 15}</b><button data-act="cdday" data-v="1" aria-label="遅くする">＋</button><span>日</span></div>`;
+    h += `<div class="mh">LINE</div><div class="sw"><span>登録した人 <b>${regN}</b> / ${MEM.length}人${quota && !quota.err && quota.used != null ? `<br><small class="none">今月のLINE送信：${quota.used}通${quota.limit ? ' / ' + quota.limit + '通まで' : ''}</small>` : quota && quota.err ? `<br><small class="r">${esc(quota.err)}</small>` : ''}</span><button class="ab" data-act="lineopen">登録の状況</button></div>
+      ${c.line && !c.line.token ? '<p class="note r">LINEのチャネルアクセストークンが「設定」シートに入っていないので、お知らせは送れません。</p>' : ''}${c.notify === false ? '<p class="note r">「設定」シートの「通知」が「しない」なので、お知らせは送りません。</p>' : ''}`;
+    h += `<div class="mh">書き出し</div><button class="big sub" data-act="xlsx">スプレッドシート（xlsx）で保存</button><p class="note">公開した分は、スプレッドシートの「シフト表」シートにも自動で入ります。</p>`;
+    if (cur.changed) h += `<div class="banner"><b>ルールを変えました</b>「確認」は新しいルールで見直し済みです。休みの組み方も新しいルールに合わせるなら、下のボタンで作り直せます（固定した休みは残ります）。<br><button data-act="gen">${mn(month)}をこのルールで作り直す</button></div>`;
+    const list = st.rules;
+    h += `<div class="mh">追加したルール</div>` + (list.length ? list.map(r => `<div class="rl${r.on === false ? ' off' : ''}"><button class="rlb" data-act="redit" data-id="${esc(r.id)}"><b>${esc(S.ruleDesc(r))}</b><small>${r.hard && r.type !== 'wantday' ? '必ず（ルール外は赤）' : 'なるべく（黄色で知らせる）'}・${esc(S.RTYPES[r.type].t)}</small></button><button class="ab" data-act="rtog" data-id="${esc(r.id)}" aria-pressed="${r.on !== false}">${r.on === false ? '止めている' : '使う'}</button></div>`).join('') : '<p class="note">まだありません。</p>');
+    h += `<button class="big" data-act="radd">＋ ルールを追加</button>`;
+    h += `<div class="mh">基本ルール（いつも使う）</div><ul class="rules"><li>週（火〜月）に定休日を含めて2日休み</li><li>1日の休みは日本籍・外国籍それぞれ公休2人＋指定公休か有給1人まで（定休がない週は増えることがある）</li><li>同じ色は同じ日に休まない（ピンクは2人出勤していればOK）</li><li>齊藤ひ・菅井のどちらかは出勤</li><li>全体会議の週は指定公休・有給を入れない</li><li>連続出勤は6日まで（追加ルールで変えられます）</li></ul>`;
+    h += `<div class="mh">指定公休（1〜5月に取る日数）</div><p class="note">ふつうは全員4日。入っている★（指定公休）の数を引いて、残りを出します。スタッフのページにも残りが出ます（公開した分で数えます）。</p>`;
+    let pg = '';
+    h += MEM.map(m => { const gs = pg && pg !== m.g, got = S.stats(P, MEM, st, m.n).S; pg = m.g;
+      return `<div class="st${gs ? ' gs' : ''}"><span class="chip" style="--c:${G(m)}">${esc(m.n)}</span><div class="stp"><button data-act="sk" data-n="${esc(m.n)}" data-v="-1" aria-label="減らす">−</button><b>${target(m.n)}</b><button data-act="sk" data-n="${esc(m.n)}" data-v="1" aria-label="増やす">＋</button><span class="none">取った${got}・残り${target(m.n) - got}</span></div></div>`; }).join('');
+    h += `<div class="mh">前提にしていること</div><ul class="rules"><li>カレンダーは2027年の年間カレンダーどおり（火曜が全店定休、第1火曜は全体会議、祝日の火曜は営業）</li><li>12/29〜1/4は年末年始（有給休暇・定休日）が続く週として、公休なし</li><li>月をまたぐ週は、次の月を作ってから休み不足を判定</li><li>このアプリは2027年1〜5月用です。6月以降は追加が必要です</li></ul>`;
+  } else if (cur.t === 'line') {
+    h = hd('LINEの登録', 'rules') + '<p class="note">スタッフがLINEのメニューを開いて自分の名前を選ぶと、ここに「登録済み」と出ます。まちがえた名前で登録した人は「外す」と、もう一度選び直せます。</p>';
+    let pg = '';
+    h += MEM.map(m => { const x = members.find(y => y.n === m.n) || {}, gs = pg && pg !== m.g; pg = m.g;
+      return `<div class="ln${gs ? ' gs' : ''}"><span class="chip" style="--c:${G(m)}">${esc(m.n)}</span><span>${x.reg ? `<b class="a">登録済み</b><small>LINE：${esc(x.lname || '')}・${esc({ ja: '日本語', zh: '中文', vi: 'Tiếng Việt', tl: 'Tagalog', en: 'English' }[x.lang] || '')}・${esc(x.at || '')}</small>` : '<span class="none">まだ</span>'}</span>${x.reg ? `<button class="ab" data-act="unlink" data-n="${esc(m.n)}">外す</button>` : '<span></span>'}</div>`; }).join('');
+  } else if (cur.t === 'pub') {
+    h = hd('公開・通知') + pubView();
+  } else if (cur.t === 'req') {
+    h = hd('休み希望') + reqView();
+  } else if (cur.t === 'help') {
+    const sec = (t, body, open) => `<details class="hp"${open ? ' open' : ''}><summary>${t}</summary>${body}</details>`;
+    h = hd('使い方', 'rules') +
+    sec('全体の流れ', `<ol><li><b>スタッフ</b>：公式LINEを友だち追加 → メニューを開いて自分の名前を選ぶ（はじめの1回）</li><li><b>スタッフ</b>：「休み希望を出す」で休みたい日をタップして出す（締切まで直せる。締切の3日前と当日に、まだの人へLINEでお知らせ）</li><li><b>ボス</b>：この画面の「休み希望」→「取り込む」→「仮作成」→ 確認・手直し</li><li><b>ボス</b>：「公開・通知」→ 月を選んで「公開する」。スタッフ全員にLINEで決定のお知らせが届き、「シフト表を見る」に出ます</li><li>公開したあとに直したら、もう一度「公開・通知」。休みが変わった人にだけ変更のお知らせが届きます</li></ol>`, true) +
+    sec('画面の見かた', `<ul><li><b>月のボタン</b>：見る月を切り替えます。下の小さい字は「未作成／未公開／公開中／公開後に変更」です。</li><li><b>日ごと</b>：1日ずつ、休む人を並べた一覧です。</li><li><b>カレンダー</b>：週ごとに火〜月を並べ、日付の下に休む人を出します。上が日本籍、黒い線の下が外国籍です。</li><li><b>人ごと</b>：1人を選ぶと、その人の週ごとの休みと日数が見られます。</li><li><b>確認</b>：ルールに合わない所の一覧です。</li><li><b>今日</b>（右上）：今日の週に戻ります。</li></ul>
+      <p><b>色と印</b></p><ul><li>名前だけ＝公休、★名前＝指定公休、「有給」＝有給</li><li>緑＝研修・健診など（「他」で入れたもの）</li><li>ピンクの日＝全店定休日</li><li>赤い枠・赤いマス＝ルール外、黄色の枠＝確認してほしい所</li><li>名前の右の黒い点＝固定（自動で動かない）</li></ul>`) +
+    sec('休み希望の取り込み', `<ul><li>下の「休み希望」を押すと、届いた希望と、まだ出していない人が見られます。</li><li><b>全部消して、休み希望から作る</b>：その月を空にしてから、希望の日を公休（固定）で入れ、ほかの人の休みを自動で入れます。</li><li><b>今の月に足して、作り直す</b>：入っている休みと固定は残し、まだ取り込んでいない希望を足して組み直します。</li><li><b>取り込むだけ</b>：希望を入れるだけで、作り直しはしません。</li><li>「ひとこと」に書かれた有給などは自動では入らないので、見て直してください。</li><li>締切前でも「まだの人にLINEで催促」でお知らせを送れます。</li><li>受け付ける月と締切日は「設定」で変えられます。</li></ul>`) +
+    sec('シフトの作り方（月ごと）', `<ol><li>作りたい月を選ぶ</li><li>休み希望を取り込み、決まっている休み（有給・研修など）を入れる</li><li>下の「仮作成」を押す → 空いている所を自動で埋めます</li><li>「確認」を見て、気になる所を直す</li><li>同じ色の重なりなどがOKなら「ボス承認」を押す</li><li>「公開・通知」で公開する</li></ol><p>「作り直す」を押すと、固定した休みは残して、それ以外を組み直します。「◯月を全部消す」は固定・メモ・承認も含めて、その月を空にします（履歴から戻せます）。</p>`) +
+    sec('休みの入れ方・直し方', `<ul><li>日付を押すと、その日の全員が並びます。一人ずつ「出勤／公／指／有／他」を選びます。</li><li><b>他</b>：特休・研修・健診などを自由に書けます。「休み扱い」か「出勤扱い」かも選べます。</li><li><b>定休日</b>：出勤する人がいれば「出勤」を選びます。</li><li>入れた人は自動で<b>固定</b>になり、作り直しても動きません。</li><li>その日の<b>メモ</b>も書けます。スタッフの「全員」の表にも出ます。</li></ul>`) +
+    sec('公開と通知', `<ul><li>「公開・通知」で公開する月にチェック →「確認する」。だれに何を送るか、送る文の見本、今月の送信数が出ます。</li><li><b>はじめて公開する月</b>：LINE登録した全員に「シフト決定」と、その人の休みの一覧を送ります。</li><li><b>公開したあと直した月</b>：休みが変わった人にだけ「シフト変更」を送ります。</li><li>誤字の直しなど、知らせなくていい時は「LINEで知らせる」を外して公開します。</li><li>公開した内容は、スプレッドシートの「シフト表」シートにも入ります。</li><li>LINEの無料プランは月200通までです。</li></ul>`) +
+    sec('ルール', `<p><b>基本ルール</b>は「設定」に書いてあります。「＋ルールを追加」から、6つの形（同じ日に休まない／最低◯人は出勤／曜日・日付ごとの休み人数／この曜日・日付は休まない／なるべくこの曜日に休む／連続出勤の上限）で足せます。</p><ul><li><b>必ず</b>：破ると赤（ルール外）、<b>なるべく</b>：破ると黄色（確認）</li><li>追加・変更すると「確認」はすぐ見直されます。休みも合わせるなら「◯月をこのルールで作り直す」を押します。</li></ul>`) +
+    sec('履歴と元に戻す', `<ul><li>仮作成・作り直し・全部消す・ルール変更・取り込み・手での修正のたびに、時間付きで「履歴」に残ります（新しい50件まで）。</li><li>日ごとに分かれて新しい順に並び、各行の下に、その時に変わった所の数が出ます。</li><li>履歴を押すと、戻すと何が変わるかが日付・名前ごとに出ます（左が今、右が戻したあと）。「この時の状態に戻す」で戻せます。</li></ul>`) +
+    sec('知っておくこと', `<ul><li>直した内容はスプレッドシートに自動で保存されます（右上が「保存済み」になればOK）。</li><li>この画面の番号は、スプレッドシートの「設定」シートで変えられます。番号を知っている人はだれでも開けるので、URLと番号は人に教えないでください。</li><li>同じ時に2つの画面で直すと、あとの方が止まります。「読み込み直す」を押してください。</li><li>12/29〜1/4は年末年始の週として、公休なしで扱います。</li><li>おかしい所や足したい機能があれば、チャットで伝えれば直します。</li></ul>`);
+  } else if (cur.t === 'hist') {
+    h = hd('履歴');
+    if (!histOK) h += '<p class="note">読み込み中…</p>';
+    else if (!hist.length) h += '<p class="note">まだ履歴はありません。仮作成・作り直し・ルールの変更・手での修正のたびに、ここに時間付きで残ります。</p>';
+    else h += '<p class="note">新しい順です。押すと「戻すと何が変わるか」を見て、その時の状態に戻せます（新しい50件まで）。</p>' + histListHtml(hist, curHash());
+  } else if (cur.t === 'hview') {
+    const e = cur.e;
+    h = hd(esc(fmtAt(e.at)), 'hback') + histHeadHtml(e);
+    if (cur.loading) h += '<p class="note">読み込み中…</p>';
+    else if (cur.err || !cur.data) h += '<p class="note r">この時の記録を読めませんでした。</p>';
+    else {
+      const df = histDiffHtml(cur.data);
+      if (!df.same) h += `<button class="big" data-act="hrestore"${cur.busy ? ' disabled' : ''}>${cur.busy ? '戻しています…' : 'この時の状態に戻す'}</button><p class="note">休み・固定・ボス承認・メモ・ルール・指定公休の日数がこの時に戻ります。今の状態も履歴に残るので、またすぐ戻せます。公開した内容は、もう一度「公開・通知」するまで変わりません。</p>`;
+      h += df.html;
+    }
+  } else if (cur.t === 'radd') {
+    const r = cur.r;
+    if (!r.type) {
+      h = hd('ルールを追加', 'rules') + `<p class="note">どの形のルールですか？</p>` +
+        Object.keys(S.RTYPES).map(k => `<button class="rty" data-act="rtype" data-v="${k}"><b>${S.RTYPES[k].t}</b><small>${S.RTYPES[k].ex}</small></button>`).join('');
+    } else {
+      const T2 = r.type, hasNames = ['apart', 'keep', 'noday', 'wantday'].includes(T2) || (T2 === 'daycap' && r.scope === 'names');
+      h = hd(S.RTYPES[T2].t, 'rback') + `<div class="sw"><b>${esc(S.ruleDesc(r))}</b></div>`;
+      if (T2 === 'daycap') h += `<div class="fl">だれの休み</div><div class="seg" style="--n:4">${[['all', '全員'], ['jp', '日本籍'], ['fr', '外国籍'], ['names', '選んだ人']].map(([v, t]) => `<button data-act="rscope" data-v="${v}" class="${(r.scope || 'all') === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+      if (hasNames) h += `<div class="fl">人を選ぶ</div><div class="pick">${MEM.map(m => `<button class="chip" style="--c:${G(m)}" data-act="rname" data-n="${esc(m.n)}" aria-pressed="${(r.names || []).includes(m.n)}">${esc(m.n)}</button>`).join('')}</div>`;
+      if (['daycap', 'noday', 'wantday'].includes(T2)) {
+        h += `<div class="fl">曜日</div><div class="pick">${S.WORD.map(w => `<button class="wdb" data-act="rwd" data-v="${w}" aria-pressed="${(r.wd || []).includes(w)}">${S.WDN[w]}</button>`).join('')}</div>`;
+        if (T2 !== 'wantday') h += `<div class="fl">日付（あれば）</div><div class="cx" style="margin:0"><input id="rdates" data-act="rdates" value="${esc((r.dates || []).map(S.md).join(', '))}" placeholder="例：1/31, 2/14"></div>`;
+      }
+      const nl = { apart: ['同じ日に休めるのは', '人まで'], keep: ['出勤するのは最低', '人'], daycap: ['休みは', '人まで'], run: ['連続出勤は', '日まで'] }[T2];
+      if (nl) h += `<div class="fl">人数・日数</div><div class="stp"><span>${nl[0]}</span><button data-act="rn" data-v="-1" aria-label="減らす">−</button><b>${r.n | 0}</b><button data-act="rn" data-v="1" aria-label="増やす">＋</button><span>${nl[1]}</span></div>`;
+      if (T2 !== 'wantday') h += `<div class="fl">強さ</div><div class="seg" style="--n:2"><button data-act="rhard" data-v="1" class="${r.hard ? 'on' : ''}">必ず（赤で知らせる）</button><button data-act="rhard" data-v="0" class="${r.hard ? '' : 'on'}">なるべく（黄色）</button></div>`;
+      if (cur.msg) h += `<p class="note r">${esc(cur.msg)}</p>`;
+      h += `<button class="big" data-act="rsave">${cur.id ? '保存する' : '追加する'}</button>` + (cur.id ? `<button class="big sub" data-act="rdel">このルールを消す</button>` : '');
+    }
+  }
+  const fa = document.activeElement, fid = fa && fa.dataset && fa.dataset.act === 'txt' ? fa.dataset.n : null, fidd = fa && fa.id && sh.contains(fa) ? fa.id : null;
+  sh.innerHTML = h;
+  if (fid) { const el = [...sh.querySelectorAll('input[data-act=txt]')].find(i => i.dataset.n === fid); if (el) el.focus(); }
+  if (fidd) { const el = document.getElementById(fidd); if (el) el.focus(); }
+}
+
+/* ---- 公開・通知 ---- */
+function pubView() {
+  const c = cur, red = m => issues.filter(x => x.lv === 'r' && x.d.startsWith(m)).length;
+  let h = '<p class="note">スタッフのLINE（シフト表を見る）に出す月にチェックしてください。仮作成のままの月は、決まるまでチェックしないでおきます。</p>';
+  h += P.months.map(m => {
+    const s = mstate(m), dis = s === 'none', on = c.sel.includes(m), r = red(m);
+    return `<label class="pm${dis ? ' dis' : ''}"><input type="checkbox" data-act="psel" data-m="${m}"${on ? ' checked' : ''}${dis ? ' disabled' : ''}><b>${mn(m)}</b><span class="ms ${s}">${MSL[s]}</span>${r && !dis ? `<small class="r">ルール外 ${r}件</small>` : ''}</label>`;
+  }).join('');
+  if (c.err) h += `<p class="note r">${esc(c.err)}</p>`;
+  if (c.res) {
+    const r = c.res;
+    h += `<div class="banner ok"><b>公開しました</b>${r.notified ? `LINEで${r.sent}人に送りました。${r.failed ? `<br><span class="r">送れなかった：${r.failed}人</span>` : ''}` : 'LINEのお知らせは送っていません。'}${r.errors && r.errors.length ? `<br><small class="r">${r.errors.slice(0, 6).map(esc).join('<br>')}</small>` : ''}<br>スプレッドシートの「シフト表」シートも新しくなりました。</div>`;
+    return h + '<button class="big sub" data-act="close">閉じる</button>';
+  }
+  if (!c.pv) return h + `<button class="big" data-act="pubprev"${c.busy ? ' disabled' : ''}>${c.busy ? '確認しています…' : '確認する'}</button>`;
+  const pv = c.pv, KN = { new: '新しく公開 → 登録した全員に「シフト決定」を送る', changed: '公開後に変更あり → 休みが変わった人にだけ「シフト変更」を送る', same: '前に公開した内容と同じ（送らない）', removed: '公開をやめる（スタッフの画面から消える。送らない）' };
+  h += '<div class="mh">こうなります</div><ul class="rules">' + (pv.months.length ? pv.months.map(x => `<li><b>${mn(x.m)}</b>：${KN[x.kind]}${x.kind === 'changed' && x.people ? `<br><small>変わった人：${x.people.map(esc).join('・')}</small>` : ''}</li>`).join('') : '<li>公開する月がありません</li>') + '</ul>';
+  const n = pv.to.length;
+  h += `<div class="sw"><span>LINEで知らせる<br><small class="none">${n ? `送る人 ${n}人${pv.quota && pv.quota.used != null ? `（今月 ${pv.quota.used}${pv.quota.limit ? '/' + pv.quota.limit : ''}通 → +${n}通）` : ''}` : '送る相手はいません'}</small></span><button class="ab" data-act="pnotify" aria-pressed="${c.notify}"${n && pv.token && pv.notify ? '' : ' disabled'}>${c.notify ? '知らせる' : '知らせない'}</button></div>`;
+  if (!pv.token) h += '<p class="note r">LINEのチャネルアクセストークンが入っていないので、お知らせは送れません（公開はできます）。</p>';
+  else if (!pv.notify) h += '<p class="note r">「設定」シートの「通知」が「しない」なので、お知らせは送りません。</p>';
+  if (pv.quota && pv.quota.limit && pv.quota.used + n > pv.quota.limit) h += `<p class="note r">今月の送信できる数（${pv.quota.limit}通）をこえるので、一部の人に届きません。</p>`;
+  if (pv.noreg.length) h += `<p class="note">LINE未登録で届かない人：${pv.noreg.map(esc).join('・')}</p>`;
+  const names = Object.keys(pv.samples || {});
+  if (names.length) {
+    const sel = names.includes(c.sample) ? c.sample : names[0];
+    h += `<div class="fl">送る文の見本</div><div class="pick">${names.map(x => `<button class="chip" style="--c:${G(byN[x])}" data-act="psample" data-n="${esc(x)}" aria-pressed="${x === sel}">${esc(x)}</button>`).join('')}</div><pre class="msg">${esc(pv.samples[sel])}</pre>`;
+  }
+  return h + `<button class="big" data-act="pubdo"${c.busy ? ' disabled' : ''}>${c.busy ? '公開しています…' : '公開する'}</button>`;
+}
+async function pubPreview() {
+  cur.busy = true; cur.err = ''; drawSheet();
+  try { const r = await api('pubPreview', { pub: S.buildPub(P, MEM, st, cur.sel) }); if (cur && cur.t === 'pub') { cur.pv = r; cur.notify = r.to.length > 0 && r.token && r.notify; } quota = r.quota || quota; }
+  catch (e) { if (cur) cur.err = errText(e); }
+  if (cur && cur.t === 'pub') { cur.busy = false; drawSheet(); }
+}
+async function pubDo() {
+  const c = cur; c.busy = true; c.err = ''; drawSheet();
+  const now = new Date(), title = `${P.label} シフト表（${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} 公開）`;
+  try {
+    const r = await api('publish', { pub: S.buildPub(P, MEM, st, c.sel), notify: !!c.notify, grid: S.buildGrid(P, MEM, st, c.sel, title) });
+    pub = r.pub; c.res = Object.assign(r, { notified: !!c.notify }); c.pv = null;
+    toast(c.notify ? `公開しました。LINEで${r.sent}人に送りました` : '公開しました', !!r.failed);
+  } catch (e) { c.err = errText(e); }
+  c.busy = false; render();
+}
+
+/* ---- 休み希望 ---- */
+function reqView() {
+  const c = cur, m = c.m;
+  let h = `<div class="seg" style="--n:5">${P.months.map(x => `<button data-act="rqm" data-v="${x}" class="${x === m ? 'on' : ''}">${mn(x)}${conf && conf.target === x ? '<small style="display:block;font-size:10px;font-weight:400">受付中</small>' : ''}</button>`).join('')}</div>`;
+  if (c.loading || !c.list) return h + '<p class="note">読み込み中…</p>';
+  if (c.err) return h + `<p class="note r">${esc(c.err)}</p>`;
+  const list = c.list || [], got = new Set(list.map(r => r.n)), notYet = MEM.filter(x => !got.has(x.n));
+  const regOf = n => (members.find(x => x.n === n) || {}).reg;
+  const closed = conf && conf.today > c.dl;
+  h += `<p class="note"><b>${mn(m)}分</b>　締切 ${esc(fmtD(c.dl))}${closed ? '（締め切りました）' : '（受付中）'}${conf && conf.target !== m ? '<br>今LINEで受け付けているのは' + (conf.accepting ? mn(conf.target) + '分' : 'なし') + 'です（「設定」で変えられます）' : ''}</p>`;
+  h += `<div class="sw"><span>出した人 <b>${list.length}</b> / ${MEM.length}人${notYet.length ? `<br><small class="none">まだ：${notYet.map(x => esc(x.n) + (regOf(x.n) ? '' : '（LINE未登録）')).join('・')}</small>` : ''}</span>${notYet.some(x => regOf(x.n)) && conf && conf.target === m && !closed ? `<button class="ab" data-act="rqremind"${c.busy ? ' disabled' : ''}>まだの人に催促</button>` : ''}</div>`;
+  if (c.msg) h += `<p class="note">${esc(c.msg)}</p>`;
+  const todo = list.filter(r => !r.imp), cnt = todo.reduce((s, r) => s + r.d.filter(d => !val(d, r.n) && !S.closed(d)).length, 0), all = list.reduce((s, r) => s + r.d.filter(d => !S.closed(d)).length, 0);
+  if (list.length) h += `<div class="mh">取り込んで作る</div>
+    <button class="big" data-act="rqfresh"${c.busy || !all ? ' disabled' : ''}>${c.busy ? '作っています…' : `${mn(m)}を全部消して、休み希望から作る`}</button>
+    <p class="note">${mn(m)}に入っているものを全部消して、出された休み希望（${list.length}人・${all}日）を固定で入れ、ほかの人の休みを自動で入れます。</p>
+    <button class="big sub" data-act="rqadd"${c.busy || !todo.length ? ' disabled' : ''}>${todo.length ? `今の${mn(m)}に足して、作り直す（まだの${todo.length}人・${cnt}日）` : '全部取り込み済みです'}</button>
+    <p class="note">今入っている休みと固定は残したまま、まだ取り込んでいない希望を足して、固定していない所を組み直します。</p>
+    <button class="lnk2" data-act="rqimp"${c.busy || !todo.length ? ' disabled' : ''}>取り込むだけ（作らない）</button>
+    <p class="note">「ひとこと」の有給などは自動では入らないので、見て直してください。取り込む前の状態は履歴に残ります。</p>`;
+  // 日ごと
+  const byD = {}; list.forEach(r => r.d.forEach(d => (byD[d] = byD[d] || []).push(r.n)));
+  const ds = Object.keys(byD).sort();
+  if (ds.length) h += '<div class="mh">日ごと</div>' + ds.map(d => { const ns = byD[d], j = ns.filter(n => byN[n] && byN[n].nat === 'jp').length;
+    return `<div class="rqd"><button class="lnk" data-act="open" data-d="${d}">${esc(S.mdw(d))}</button><span>${ns.map(n => `<span class="chip" style="--c:${G(byN[n] || { g: 'pink' })}">${esc(n)}</span>`).join('')}</span><small class="none">日本${j}・外国${ns.length - j}</small></div>`; }).join('');
+  h += '<div class="mh">人ごと</div>' + (list.length ? list.slice().sort((a, b) => MEM.findIndex(x => x.n === a.n) - MEM.findIndex(x => x.n === b.n)).map(r => `<div class="ipr"><b>${esc(r.n)}</b><div>${r.d.length ? r.d.map(d => { const has = val(d, r.n), mine = has === 'K' && (st.lock[d] || {})[r.n]; return `<span class="${has && !mine ? 'none' : ''}">${S.md(d)}${has && !mine ? '（' + esc((S.pv(has) || {}).label || '入力あり') + '）' : ''}</span>`; }).join('、') : '<span class="none">希望なし</span>'}${r.memo ? `<small>ひとこと：${esc(r.memo)}</small>` : ''}<small>${esc(r.at)}　${r.imp ? '取り込み済み' : '<b class="y">まだ取り込んでいない</b>'}</small></div></div>`).join('') : '<p class="note">まだ届いていません。</p>');
+  return h;
+}
+async function reqLoad(m) {
+  cur.m = m; cur.loading = true; cur.err = ''; cur.msg = ''; drawSheet();
+  try { const r = await api('reqs', { m }); if (cur && cur.t === 'req' && cur.m === m) { cur.list = r.list; cur.dl = r.deadline; members = r.members; if (conf && m === conf.target) reqs = r.list; } }
+  catch (e) { if (cur) cur.err = errText(e); }
+  if (cur && cur.t === 'req') { cur.loading = false; render(); }
+}
+async function reqImport(mode) {
+  const c = cur, m = c.m, todo = (c.list || []).filter(r => !r.imp), use = mode === 'fresh' ? (c.list || []) : todo;
+  if (!use.length) return;
+  if (stale) return toast('読み込み直してください', true);
+  if (mode === 'fresh' && monthHasData(m) && !confirm(`${mn(m)}に入っているものを全部消して、休み希望から作り直しますか？（消す前の状態は履歴に残ります）`)) return;
+  c.busy = true; drawSheet();
+  const before = new Set(issues.filter(x => x.lv !== 'a').map(keyOf));
+  const n = await importReqs(use, [m], mode);
+  try { const r = await api('reqMark', { m, names: use.map(r => r.n) }); c.list = r.list; if (conf && m === conf.target) reqs = r.list; } catch (e) { toast(errText(e), true); }
+  c.busy = false; month = m; ls('month', month); keepScroll = false;
+  if (mode === 'only') render(); else closeSheet(), render();
+  const nw = issues.filter(x => x.lv !== 'a' && !before.has(keyOf(x))), red = issues.filter(x => x.lv === 'r' && x.d.startsWith(m)).length;
+  toast(mode === 'only' ? `休み希望を${n}日分入れました` + (nw.length ? `。ルール外・確認が${nw.length}件（確認タブ）` : '') : `${mn(m)}を作りました（休み希望${n}日を固定）` + (red ? `。ルール外が${red}件あります` : ''), mode === 'only' ? nw.some(x => x.lv === 'r') : !!red);
+  record('import', `${IMPL[mode]}（${mn(m)}・${use.length}人・${n}日）`, [m]);
+}
+async function reqRemind() {
+  const c = cur, list = c.list || [], got = new Set(list.map(r => r.n)), n = members.filter(x => x.reg && !got.has(x.n)).length;
+  if (!confirm(`まだ出していない${n}人に、LINEで催促のお知らせを送りますか？（${n}通）`)) return;
+  c.busy = true; drawSheet();
+  try { const r = await api('remind'); c.msg = `${r.sent}人に送りました` + (r.failed ? `（送れなかった：${r.failed}人 ${r.errors.slice(0, 3).join(' / ')}）` : ''); }
+  catch (e) { c.msg = errText(e); }
+  c.busy = false; drawSheet();
+}
+
+/* ---- 変更と保存 ---- */
+const keyOf = x => x.lv + x.d + x.msg;
+function change(fn, d) {
+  if (stale) return toast('ほかの画面で変更されています。読み込み直してください', true);
+  const before = new Set(issues.filter(x => x.lv !== 'a').map(keyOf));
+  fn(); touch(ym(d)); editedSince = true; touchedM.add(ym(d)); render();
+  const nw = issues.filter(x => x.lv !== 'a' && !before.has(keyOf(x)));
+  const r = nw.filter(x => x.lv === 'r'), y = nw.filter(x => x.lv === 'y');
+  if (r.length) toast('ルール外：' + r[0].msg + (r.length > 1 ? `（ほか${r.length - 1}件）` : ''), true);
+  else if (y.length) toast('確認：' + y[0].msg);
+}
+function setVal(d, n, v) {
+  change(() => {
+    const o = Object.assign({}, st.a[d] || {}); if (v) o[n] = v; else delete o[n];
+    if (Object.keys(o).length) st.a[d] = o; else delete st.a[d];
+    st.lock[d] = Object.assign({}, st.lock[d] || {}, { [n]: 1 });
+  }, d);
+}
+function touch(m) { if (mode !== 'ready') return; dirty[m] = true; clearTimeout(timers[m]); timers[m] = setTimeout(() => flush(m), 700); status(); }
+async function flush(m) {
+  if (saving[m]) { clearTimeout(timers[m]); timers[m] = setTimeout(() => flush(m), 500); return; }
+  saving[m] = true; dirty[m] = false; status();
+  const data = { a: pick(st.a, m), lock: pick(st.lock, m), ok: pick(st.ok, m), memo: pick(st.memo, m), made: !!st.made[m] };
+  try { const r = await api('saveMonth', { m, data, ver: vers[m] || 0 }); vers[m] = r.ver; saveErr = ''; }
+  catch (e) {
+    if (e.code === 'conflict') {
+      // 送ったのに返事が来なかった時など：中身が同じなら、そのまま続ける
+      try { const g = await api('getMonth', { m }); if (canon(valid(m, g.data)) === canon(valid(m, data))) { vers[m] = g.ver; saveErr = ''; } else { stale = true; saveErr = 'ほかの画面で変更されています'; render(); } }
+      catch (e2) { dirty[m] = true; saveErr = '保存できませんでした（あとでもう一度）'; }
+    } else if (e.code !== 'login') { dirty[m] = true; saveErr = '保存できませんでした（あとでもう一度）'; clearTimeout(timers[m]); timers[m] = setTimeout(() => flush(m), 6000); }
+    else dirty[m] = true;
+  }
+  saving[m] = false; status();
+}
+let confTimer = {}, confQ = {};
+function saveConf(part) {
+  if (mode !== 'ready') return; Object.assign(confQ, part); dirty.conf = true; status();
+  clearTimeout(confTimer.t); confTimer.t = setTimeout(async () => {
+    if (saving.conf) return saveConf({});
+    const q = confQ; confQ = {}; saving.conf = true; dirty.conf = false; status();
+    try { const r = await api('saveConf', q); conf = r.conf; reqs = r.reqs; saveErr = ''; } catch (e) { if (e.code !== 'login') { saveErr = '設定を保存できませんでした'; Object.assign(confQ, q); dirty.conf = true; } }
+    saving.conf = false; status(); if (cur && cur.t === 'rules') drawSheet();
+  }, 600);
+}
+const saveSk = () => saveConf({ sk: Object.assign({}, st.sk) });
+const saveRules = () => saveConf({ rules: st.rules.map(r => Object.assign({}, r)) });
+function valid(m, data) {
+  const out = { a: {}, lock: {}, ok: {}, memo: {}, made: false }; if (!data || typeof data !== 'object') return out;
+  for (const d in data.memo || {}) if (d.startsWith(m) && typeof data.memo[d] === 'string' && data.memo[d].trim()) out.memo[d] = data.memo[d].slice(0, 60);
+  for (const d in data.a || {}) if (d.startsWith(m) && MO.days.includes(d)) { const o = {}; for (const n in data.a[d]) if (byN[n] && S.pv(data.a[d][n])) o[n] = data.a[d][n]; if (Object.keys(o).length) out.a[d] = o; }
+  for (const d in data.lock || {}) if (d.startsWith(m)) { const o = {}; for (const n in data.lock[d]) if (byN[n]) o[n] = 1; if (Object.keys(o).length) out.lock[d] = o; }
+  for (const d in data.ok || {}) if (d.startsWith(m) && data.ok[d]) out.ok[d] = true;
+  out.made = data.made === true; return out;
+}
+function applyMonth(m, data) {
+  const v = valid(m, data);
+  for (const key of ['a', 'lock', 'ok', 'memo']) { for (const d of Object.keys(st[key])) if (d.startsWith(m)) delete st[key][d]; Object.assign(st[key], v[key]); }
+  st.made[m] = v.made;
+}
+const cleanSk = o => { const sk = {}; for (const n in o || {}) if (byN[n] && Number.isFinite(+o[n])) sk[n] = Math.max(0, Math.min(10, Math.round(+o[n]))); return sk; };
+async function regen() {
+  if (stale) return toast('読み込み直してください', true);
+  cur.busy = true; drawSheet();
+  await beforeChange();
+  await new Promise(r => setTimeout(r, 30));
+  const wasMade = !!st.made[month];
+  const r = S.best(P, MEM, st, month, st.sk, 3);
+  for (const d of Object.keys(st.a)) if (d.startsWith(month)) delete st.a[d];
+  Object.assign(st.a, r.a); st.made = Object.assign({}, st.made, { [month]: true });
+  touch(month); closeSheet(); render();
+  record('run', `${mn(month)}を${wasMade ? '作り直し' : '仮作成'}`, [month]);
+  const n = issues.filter(x => x.lv === 'r' && x.d.startsWith(month)).length;
+  toast(n ? `${mn(month)}を作りました。ルール外が${n}件あります` : `${mn(month)}を作りました。「確認」で気になる日を見てください`, !!n);
+}
+async function clearAuto() {
+  await beforeChange();
+  for (const d of Object.keys(st.a)) if (d.startsWith(month)) {
+    const o = {}, lk = st.lock[d] || {}; for (const n in st.a[d]) { const v = st.a[d][n]; if (lk[n] || (v !== 'K' && v !== 'S')) o[n] = v; }
+    if (Object.keys(o).length) st.a[d] = o; else delete st.a[d];
+  }
+  st.made = Object.assign({}, st.made, { [month]: false }); touch(month); closeSheet(); render(); toast(`${mn(month)}の自動分を消しました`);
+  record('clear', `${mn(month)}の自動分を消した`, [month]);
+}
+async function clearAll() {
+  if (stale) return toast('読み込み直してください', true);
+  const m = month; await beforeChange();
+  clearMonthRaw(m); touch(m); closeSheet(); render(); toast(`${mn(m)}を全部消しました`);
+  record('clear', `${mn(m)}を全部消した`, [m]);
+}
+function exportXlsx() {
+  try {
+    const data = S.buildXlsx(P, MEM, st), url = URL.createObjectURL(new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    const a = document.createElement('a'); a.href = url; a.download = 'シフト 2027年1-5月.xlsx'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000); toast('xlsxを保存しました');
+  } catch (e) { toast('保存できませんでした', true); }
+}
+
+/* ---- 全部消す・休み希望から作る（共通） ---- */
+function clearMonthRaw(m) {
+  for (const key of ['a', 'lock', 'ok', 'memo']) { const o = Object.assign({}, st[key]); for (const d of Object.keys(o)) if (d.startsWith(m)) delete o[d]; st[key] = o; }
+  st.made = Object.assign({}, st.made, { [m]: false });
+}
+const monthHasData = m => !!st.made[m] || ['a', 'lock', 'ok', 'memo'].some(k => Object.keys(st[k]).some(d => d.startsWith(m)));
+function makeMonthRaw(m) {
+  const r = S.best(P, MEM, st, m, st.sk, 3), a = Object.assign({}, st.a);
+  for (const d of Object.keys(a)) if (d.startsWith(m)) delete a[d];
+  st.a = Object.assign(a, r.a); st.made = Object.assign({}, st.made, { [m]: true });
+}
+// list = [{ n, d: [...] }]　mode：fresh＝全部消して作る／add＝足して作り直す／only＝入れるだけ
+async function importReqs(list, months, mode) {
+  await beforeChange();
+  if (mode === 'fresh') months.forEach(clearMonthRaw);
+  let n = 0;
+  for (const r of list) for (const d of r.d) {
+    if (!months.includes(d.slice(0, 7)) || S.closed(d) || val(d, r.n)) continue;
+    st.a[d] = Object.assign({}, st.a[d] || {}, { [r.n]: 'K' }); st.lock[d] = Object.assign({}, st.lock[d] || {}, { [r.n]: 1 }); n++;
+  }
+  if (mode !== 'only') { await new Promise(z => setTimeout(z, 40)); months.forEach(makeMonthRaw); }
+  months.forEach(m => touch(m));
+  return n;
+}
+const IMPL = { fresh: '全部消して休み希望から作成', add: '休み希望を足して作り直し', only: '休み希望を取り込み' };
+
+/* ---- 履歴の見せ方（共通） ---- */
+const HK2 = { import: '取り込み', run: '自動作成', edit: '手で修正', rule: 'ルール', restore: '戻した', clear: '消去', base: '記録', auto: '自動保存' };
+const histKind = x => (x.kind === 'edit' && x.label === '変更前の状態' ? 'auto' : x.kind);
+function histLabel(x) {
+  const m = /^(.+?)「(.*)」の状態に戻した$/.exec(x.label || '');
+  if (m) return { main: m[1] + ' の状態に戻した', sub: m[2] };
+  if (histKind(x) === 'auto') return { main: '変更する前の状態（自動）', sub: '' };
+  return { main: x.label || '', sub: '' };
+}
+const hp2 = n => String(n).padStart(2, '0');
+const dayKey = iso => { const t = new Date(iso); return isNaN(t) ? '' : `${t.getFullYear()}-${hp2(t.getMonth() + 1)}-${hp2(t.getDate())}`; };
+function chgText(x) {
+  if (x.chg && typeof x.chg === 'object') { const ks = Object.keys(x.chg).filter(m => P.months.includes(m)).sort(); return ks.length ? '変わった所：' + ks.map(m => `${mn(m)} ${x.chg[m]}か所`).join('・') : '休みの入力は変わっていない'; }
+  return (x.ms || []).filter(m => P.months.includes(m)).map(mn).join('・');
+}
+function histListHtml(list, nowH) {
+  const td = S.localToday(), yd = S.add(td, -1); let h = '', last = null;
+  for (const x of list) {
+    const dk = dayKey(x.at), t = new Date(x.at), k = histKind(x), lb = histLabel(x), isNow = x.h === nowH;
+    if (dk !== last) { last = dk; h += `<div class="hday">${dk ? esc(S.mdw(dk)) : ''}${dk === td ? '<small>今日</small>' : dk === yd ? '<small>昨日</small>' : ''}</div>`; }
+    h += `<button class="hi2${k === 'auto' ? ' quiet' : ''}${isNow ? ' now' : ''}" data-act="hopen" data-id="${esc(x.id)}"><span class="ht2">${isNaN(t) ? '' : hp2(t.getHours()) + ':' + hp2(t.getMinutes())}</span>`
+      + `<span class="hb2"><span class="hk k-${esc(k)}">${esc(HK2[k] || '更新')}</span><b>${esc(lb.main)}</b>${lb.sub ? `<small class="hs">${esc(lb.sub)}</small>` : ''}<small class="hc">${esc(chgText(x))}</small></span>`
+      + `${isNow ? '<em class="hnow">今</em>' : '<span class="hgo">›</span>'}</button>`;
+  }
+  return h;
+}
+// この時に戻すと変わる所（左＝今、右＝戻したあと）
+function histDiffHtml(data) {
+  const nowM = {}; for (const m of P.months) nowM[m] = { a: pick(st.a, m) };
+  const df = S.diffMonths(P, MEM, nowM, data.months || {}), ms = Object.keys(df), total = ms.reduce((s, m) => s + df[m].length, 0);
+  const d1 = new Set(st.rules.filter(r => r.on !== false).map(S.ruleDesc)), d2 = new Set((data.rules || []).filter(r => r && r.on !== false && S.RTYPES[r.type]).map(S.ruleDesc));
+  const rBack = [...d2].filter(x => !d1.has(x)), rGone = [...d1].filter(x => !d2.has(x));
+  const madeCh = P.months.filter(m => !!st.made[m] !== !!((data.months || {})[m] || {}).made);
+  if (!total && !rBack.length && !rGone.length && !madeCh.length) return { same: true, html: '<p class="note">今の状態と同じです（休み・ルールとも）。</p>' };
+  let h = `<div class="mh">この時に戻すと変わる所${total ? `（${total}か所）` : ''}</div>`;
+  if (total) h += '<p class="note">左が今、右が戻したあとです。月を押すと開いたり閉じたりします。</p>';
+  ms.forEach((m, i) => {
+    const byD = {}; df[m].forEach(c => (byD[c.d] = byD[c.d] || []).push(c));
+    let shown = 0;
+    h += `<details class="hm"${i === 0 && df[m].length <= 150 ? ' open' : ''}><summary>${mn(m)}<span>${df[m].length}か所</span></summary>`;
+    for (const d of Object.keys(byD).sort()) {
+      if (shown >= 300) { h += '<p class="note">…ほかにもあります</p>'; break; }
+      shown += byD[d].length;
+      h += `<div class="hdd"><b class="${S.dow(d) === 0 || S.HOLI[d] ? 'sun' : S.dow(d) === 6 ? 'sat' : ''}">${esc(S.mdw(d))}</b><div>${byD[d].map(c => `<span class="hcg"><i>${esc(c.n)}</i><span class="hv a">${esc(S.valWord(d, c.a))}</span><span class="har">→</span><span class="hv b">${esc(S.valWord(d, c.b))}</span></span>`).join('')}</div></div>`;
+    }
+    h += '</details>';
+  });
+  if (madeCh.length) h += `<p class="note">${madeCh.map(m => `${mn(m)}：${st.made[m] ? '作成済み → 未作成にもどる' : '未作成 → 作成済みになる'}`).join('<br>')}</p>`;
+  if (rBack.length || rGone.length) h += `<div class="mh">ルール</div><ul class="rules">${rBack.map(x => `<li>もどる：${esc(x)}</li>`).join('')}${rGone.map(x => `<li>なくなる：${esc(x)}</li>`).join('')}</ul>`;
+  return { same: false, total, html: h };
+}
+function histHeadHtml(e) {
+  const k = histKind(e), lb = histLabel(e);
+  return `<div class="hcard"><span class="hk k-${esc(k)}">${esc(HK2[k] || '更新')}</span><b>${esc(lb.main)}</b>${lb.sub ? `<small>${esc(lb.sub)}</small>` : ''}<small>${esc(chgText(e))}</small></div>`;
+}
+let lastSnap = null;
+const chgOf = data => (lastSnap ? S.countDiff(S.diffMonths(P, MEM, lastSnap.months || {}, data.months || {})) : null);
+/* 今日の週（なければ一番近い週）を上に出す */
+function jumpToday() {
+  if (!['day', 'cal'].includes(view)) { view = 'cal'; ls('view', view); }
+  month = FD.slice(0, 7); ls('month', month); keepScroll = false; render();
+  requestAnimationFrame(() => { const el = document.getElementById('w' + FW); if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + scrollY - $('.top').offsetHeight - 6)); });
+}
+
+/* ---- 履歴（更新した時間ごとに残して、戻せる） ---- */
+let hist = [], histOK = false, editedSince = false; const touchedM = new Set();
+const HK = { import: '取り込み', run: '自動作成', edit: '手で修正', rule: 'ルール', restore: '戻した', clear: '消去', base: '記録' };
+function snapState() {
+  const months = {}; for (const m of P.months) months[m] = { a: pick(st.a, m), lock: pick(st.lock, m), ok: pick(st.ok, m), memo: pick(st.memo, m), made: !!st.made[m] };
+  return { months, rules: st.rules.map(r => Object.assign({}, r)), sk: Object.assign({}, st.sk) };
+}
+const curHash = () => hashOf(canon(snapState()));
+function fmtAt(iso) { const t = new Date(iso); if (isNaN(t)) return ''; const p2 = n => String(n).padStart(2, '0'); return `${t.getMonth() + 1}/${t.getDate()}(${S.WD[t.getDay()]}) ${p2(t.getHours())}:${p2(t.getMinutes())}`; }
+async function record(kind, label, ms) {
+  if (mode !== 'ready') return;
+  const data = snapState(), h = hashOf(canon(data));
+  if (hist[0] && hist[0].h === h && kind !== 'restore') return;
+  const chg = chgOf(data);
+  hist.unshift({ id: 'tmp' + Date.now(), at: new Date().toISOString(), kind, label, h, ms: ms || [], chg });
+  lastSnap = data;
+  try { const r = await api('histAdd', { kind, label: String(label).slice(0, 80), h, ms: (ms && ms.length ? ms : P.months.filter(m => st.made[m])).slice(0, 5), chg, data }); hist = r.hist; }
+  catch (e) { hist = hist.filter(x => !String(x.id).startsWith('tmp')); }
+  if (cur && cur.t === 'hist') drawSheet();
+}
+async function recordEdits() {
+  if (!editedSince) return; const ms = [...touchedM]; editedSince = false; touchedM.clear();
+  await record('edit', '手で修正（' + ms.sort().map(mn).join('・') + '）', ms);
+}
+// 自動作成・ルール変更・戻す前に、今の状態が履歴にまだなければ残す
+async function beforeChange() {
+  if (editedSince) return recordEdits();
+  if (histOK && (!hist[0] || hist[0].h !== curHash())) await record(hist.length ? 'edit' : 'base', hist.length ? '変更前の状態' : '記録を始めた時点', []);
+}
+function diffWith(data) {
+  const out = { n: {}, ex: [], rules: 0 }, lab = v => { const x = S.pv(v); return x ? (x.c === 'K' ? '公休' : x.c === 'S' ? '指定公休' : x.c === 'Y' ? '有給' : x.label) : '出勤'; };
+  for (const m of P.months) {
+    const sm = (data.months || {})[m] || {}, sa = sm.a || {}; let n = 0;
+    for (const d of daysOfMonth(m)) for (const mb of MEM) {
+      const a1 = val(d, mb.n), a2 = (sa[d] || {})[mb.n] || '';
+      if (a1 !== a2) { n++; if (out.ex.length < 12) out.ex.push(`${S.mdw(d)} ${mb.n}：今 ${lab(a1)} → この時 ${lab(a2)}`); }
+    }
+    if (n) out.n[m] = n;
+  }
+  const d1 = new Set(st.rules.filter(r => r.on !== false).map(S.ruleDesc)), d2 = new Set((data.rules || []).filter(r => r && r.on !== false && S.RTYPES[r.type]).map(S.ruleDesc));
+  out.rules = [...d1].filter(x => !d2.has(x)).length + [...d2].filter(x => !d1.has(x)).length;
+  return out;
+}
+async function openHist(id) {
+  const e = hist.find(x => x.id === id); if (!e || String(id).startsWith('tmp')) return;
+  openSheet({ t: 'hview', e, loading: true });
+  try { const r = await api('histGet', { id }); if (cur && cur.e === e) { cur.loading = false; cur.data = r.data; drawSheet(); } }
+  catch (er) { if (cur && cur.e === e) { cur.loading = false; cur.err = true; drawSheet(); } }
+}
+async function restore() {
+  if (stale) return toast('読み込み直してください', true);
+  const e = cur.e, data = cur.data; if (!data || !data.months) return;
+  cur.busy = true; drawSheet();
+  await beforeChange();
+  for (const m of P.months) { applyMonth(m, data.months[m] || null); touch(m); }
+  st.rules = Array.isArray(data.rules) ? data.rules.map(cleanRule).filter(Boolean) : [];
+  st.sk = cleanSk(data.sk); saveConf({ rules: st.rules.map(r => Object.assign({}, r)), sk: Object.assign({}, st.sk) });
+  closeSheet(); render(); toast(`${fmtAt(e.at)}の状態に戻しました`);
+  record('restore', `${fmtAt(e.at)}「${e.label}」の状態に戻した`, P.months);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && editedSince) recordEdits(); });
+window.addEventListener('beforeunload', e => { if (Object.values(dirty).some(Boolean) || Object.values(saving).some(Boolean)) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---- ルールの追加・編集 ---- */
+const newId = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function parseDates(t) {
+  const out = []; for (const m of String(t).matchAll(/(\d{1,2})\s*[\/月]\s*(\d{1,2})/g)) { const mo = +m[1], da = +m[2]; if (mo < 1 || mo > 12 || da < 1 || da > 31) continue;
+    const d = `2027-${String(mo).padStart(2, '0')}-${String(da).padStart(2, '0')}`; if (d >= P.start && d <= P.end && !out.includes(d)) out.push(d); }
+  return out.sort();
+}
+function cleanRule(r) {
+  if (!r || typeof r !== 'object' || !S.RTYPES[r.type]) return null;
+  const out = { id: typeof r.id === 'string' && r.id.length < 40 ? r.id : newId(), type: r.type, on: r.on !== false, hard: r.type === 'wantday' ? false : r.hard !== false };
+  out.names = Array.isArray(r.names) ? [...new Set(r.names.filter(n => byN[n]))] : [];
+  out.n = Math.max(0, Math.min(31, Math.round(+r.n) || 0));
+  out.wd = Array.isArray(r.wd) ? [...new Set(r.wd.map(Number).filter(w => Number.isInteger(w) && w >= 0 && w <= 7))] : [];
+  out.dates = Array.isArray(r.dates) ? [...new Set(r.dates.filter(d => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) && d >= P.start && d <= P.end))].sort() : [];
+  out.scope = ['all', 'jp', 'fr', 'names'].includes(r.scope) ? r.scope : 'all';
+  return out;
+}
+function ruleProblem(r) {
+  const nn = r.names.length;
+  if (r.type === 'apart' && nn < 2) return '2人以上選んでください';
+  if (r.type === 'keep' && (!nn || r.n < 1 || r.n > nn)) return '人を選んで、出勤する人数は選んだ人数以下にしてください';
+  if (['daycap', 'noday', 'wantday'].includes(r.type) && !r.wd.length && !r.dates.length) return '曜日か日付を選んでください';
+  if (['noday', 'wantday'].includes(r.type) && !nn) return '人を選んでください';
+  if (r.type === 'daycap' && r.scope === 'names' && !nn) return '人を選んでください';
+  if (r.type === 'run' && r.n < 2) return '2日以上にしてください';
+  return '';
+}
+const DEF_N = { apart: 1, keep: 1, daycap: 2, run: 6 };
+async function setRules(list, msg, hl) {
+  await beforeChange();
+  const before = new Set(issues.filter(x => x.lv !== 'a').map(keyOf));
+  st.rules = list; saveRules(); cur = { t: 'rules', changed: true }; render();
+  const nw = issues.filter(x => x.lv !== 'a' && !before.has(keyOf(x)));
+  toast(msg + (nw.length ? `。新しく${nw.length}件ひっかかりました（確認タブ）` : ''), nw.some(x => x.lv === 'r'));
+  record('rule', hl || msg, []);
+}
+const RACT = {
+  radd: () => openSheet({ t: 'radd', r: {} }),
+  rtype: b => { const t = b.dataset.v; cur.r = cleanRule({ type: t, n: DEF_N[t] || 0, hard: true, scope: 'all' }); cur.msg = ''; drawSheet(); },
+  rback: () => { if (cur.id || cur.ai) openSheet({ t: 'rules' }); else { cur.r = {}; cur.msg = ''; drawSheet(); } },
+  rname: b => { const r = cur.r, n = b.dataset.n; r.names = r.names.includes(n) ? r.names.filter(x => x !== n) : r.names.concat(n); drawSheet(); },
+  rwd: b => { const r = cur.r, w = +b.dataset.v; r.wd = r.wd.includes(w) ? r.wd.filter(x => x !== w) : r.wd.concat(w); drawSheet(); },
+  rn: b => { cur.r.n = Math.max(0, Math.min(31, (cur.r.n | 0) + +b.dataset.v)); drawSheet(); },
+  rscope: b => { cur.r.scope = b.dataset.v; drawSheet(); },
+  rhard: b => { cur.r.hard = b.dataset.v === '1'; drawSheet(); },
+  rsave: () => {
+    const el = document.getElementById('rdates'); if (el) cur.r.dates = parseDates(el.value);
+    const r = cleanRule(cur.r), pb = r && ruleProblem(r); if (!r || pb) { cur.msg = pb || '入力を確認してください'; drawSheet(); return; }
+    const list = cur.id ? st.rules.map(x => x.id === cur.id ? Object.assign(r, { id: cur.id, on: x.on }) : x) : st.rules.concat(r);
+    setRules(list, cur.id ? 'ルールを保存しました' : 'ルールを追加しました', `ルール${cur.id ? '変更' : '追加'}「${S.ruleDesc(r)}」`);
+  },
+  rdel: () => { const o = st.rules.find(x => x.id === cur.id); setRules(st.rules.filter(x => x.id !== cur.id), 'ルールを消しました', `ルール削除「${o ? S.ruleDesc(o) : ''}」`); },
+  redit: b => { const r = st.rules.find(x => x.id === b.dataset.id); if (r) openSheet({ t: 'radd', r: Object.assign({}, r, { names: r.names.slice(), wd: r.wd.slice(), dates: r.dates.slice() }), id: r.id }); },
+  rtog: b => { const o = st.rules.find(x => x.id === b.dataset.id); setRules(st.rules.map(x => x.id === b.dataset.id ? Object.assign({}, x, { on: x.on === false }) : x), 'ルールの使う・止めるを変えました', `ルールを${o && o.on === false ? '使う' : '止めた'}「${o ? S.ruleDesc(o) : ''}」`); },
+};
+
+/* ---- 操作 ---- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,[data-act]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'LABEL') return;
+  if (b.dataset.m && !b.dataset.act) { month = b.dataset.m; ls('month', month); keepScroll = false; render(); scrollTo(0, 0); return; }
+  if (b.dataset.v && !b.dataset.act) { view = b.dataset.v; ls('view', view); render(); scrollTo(0, 0); return; }
+  const a = b.dataset.act, d = b.dataset.d, n = b.dataset.n;
+  if (mode !== 'ready' && a !== 'reload') return;
+  if (b.id === 'bGen' || a === 'gen') { openSheet({ t: 'gen' }); return; }
+  if (b.id === 'bToday') return jumpToday();
+  if (b.id === 'bHist') return openSheet({ t: 'hist' });
+  if (b.id === 'bPub') { const sel = P.months.filter(m => pub && pub.months && pub.months[m] && st.made[m]); return openSheet({ t: 'pub', sel, pv: null }); }
+  if (b.id === 'bReq') { openSheet({ t: 'req', m: conf && conf.accepting ? conf.target : month, list: null, loading: true }); return reqLoad(cur.m); }
+  if (b.id === 'bSet' || a === 'rules') { openSheet({ t: 'rules' }); if (!quota) api('quota').then(r => { quota = r.quota; if (cur && cur.t === 'rules') drawSheet(); }).catch(() => {}); return; }
+  if (a === 'reload') return location.reload();
+  if (a === 'open') { if (ym(d) !== month) { month = ym(d); ls('month', month); } openSheet({ t: 'day', d }); render(); return; }
+  if (a === 'goP') { person = n; month = ym(d); view = 'person'; ls('view', view); ls('person', n); render(); scrollTo(0, 0); return; }
+  if (a === 'close') return closeSheet();
+  if (a === 'pick') { person = n; ls('person', n); render(); return; }
+  if (a === 'set') {
+    const t = b.dataset.t, v = val(d, n), x = S.pv(v);
+    if (t === 'X') { if (x && (x.c === 'O' || x.c === 'M')) return; return setVal(d, n, (S.closed(d) ? 'w:' : 'o:') + 'その他'); }
+    return setVal(d, n, t);
+  }
+  if (a === 'pre') return setVal(d, n, b.dataset.v);
+  if (a === 'cat') { const x = S.pv(val(d, n)); if (x) setVal(d, n, b.dataset.v + ':' + x.label); return; }
+  if (a === 'lock') { change(() => { const l = Object.assign({}, st.lock[d] || {}); if (l[n]) delete l[n]; else l[n] = 1; if (Object.keys(l).length) st.lock[d] = l; else delete st.lock[d]; }, d); return; }
+  if (a === 'appr') { change(() => { if (st.ok[d]) delete st.ok[d]; else st.ok[d] = true; }, d); return; }
+  if (a === 'help') return openSheet({ t: 'help' });
+  if (a === 'xlsx') return exportXlsx();
+  if (a === 'lineopen') return openSheet({ t: 'line' });
+  if (a === 'unlink') {
+    if (!confirm(`${n}さんのLINE登録を外しますか？（もう一度、本人がLINEで名前を選び直します）`)) return;
+    api('unlink', { name: n }).then(r => { members = r.members; drawSheet(); toast(`${n}さんの登録を外しました`); }).catch(er => toast(errText(er), true)); return;
+  }
+  if (a === 'cmonth') { conf = Object.assign({}, conf, { month: b.dataset.v }); drawSheet(); return saveConf({ month: b.dataset.v }); }
+  if (a === 'cdday') { const v = Math.max(1, Math.min(28, (conf.dday || 15) + +b.dataset.v)); conf = Object.assign({}, conf, { dday: v }); drawSheet(); return saveConf({ dday: v }); }
+  if (a === 'pubprev') return pubPreview();
+  if (a === 'pubdo') return pubDo();
+  if (a === 'pnotify') { cur.notify = !cur.notify; drawSheet(); return; }
+  if (a === 'psample') { cur.sample = n; drawSheet(); return; }
+  if (a === 'rqm') return reqLoad(b.dataset.v);
+  if (a === 'rqimp') return reqImport('only');
+  if (a === 'rqfresh') return reqImport('fresh');
+  if (a === 'rqadd') return reqImport('add');
+  if (a === 'rqremind') return reqRemind();
+  if (a === 'hopen') return openHist(b.dataset.id);
+  if (a === 'hback') return openSheet({ t: 'hist' });
+  if (a === 'hrestore') return restore();
+  if (a === 'doGen') return regen();
+  if (a === 'clr') return clearAuto();
+  if (a === 'clrall') { cur.ask = 'clrall'; drawSheet(); return; }
+  if (a === 'clrallno') { cur.ask = ''; drawSheet(); return; }
+  if (a === 'clrallyes') return clearAll();
+  if (a && a[0] === 'r' && RACT[a]) return RACT[a](b);
+  if (a === 'sk') { const v = Math.max(0, Math.min(10, target(n) + +b.dataset.v)); st.sk = Object.assign({}, st.sk, { [n]: v }); saveSk(); render(); return; }
+});
+document.addEventListener('change', e => {
+  const i = e.target;
+  if (i.dataset.act === 'psel') { const m = i.dataset.m; cur.sel = i.checked ? P.months.filter(x => x === m || cur.sel.includes(x)) : cur.sel.filter(x => x !== m); cur.pv = null; cur.res = null; drawSheet(); return; }
+  if (i.dataset.act === 'memo') { const d = i.dataset.d, t = i.value.trim().slice(0, 60); if ((st.memo[d] || '') === t) return; if (stale) return toast('読み込み直してください', true); st.memo = Object.assign({}, st.memo); if (t) st.memo[d] = t; else delete st.memo[d]; touch(ym(d)); editedSince = true; touchedM.add(ym(d)); render(); return; }
+  if (i.dataset.act !== 'txt') return;
+  const d = i.dataset.d, n = i.dataset.n, x = S.pv(val(d, n)), t = i.value.trim().slice(0, 12) || 'その他';
+  if (x && x.label !== t) setVal(d, n, (x.off ? 'o:' : 'w:') + t);
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'lf') return; e.preventDefault();
+  const pass = $('#pass').value.trim(); if (!pass) return;
+  const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = '確かめています…';
+  try { const r = await api('login', { pass }); K = r.k; ls('k', K); loginMsg = ''; await loadAll(); }
+  catch (er) { loginMsg = er.code === 'pass' ? '番号がちがいます' : er.code === 'locked' ? '何回もまちがえたので、15分ほど待ってからもう一度どうぞ' : errText(er); mode = 'login'; render(); }
+});
+$('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur) closeSheet(); if (e.key === 'Enter' && e.target.dataset && ['txt', 'memo'].includes(e.target.dataset.act)) e.target.blur(); });
+
+/* ---- 起動 ---- */
+function logout(msg) { K = ''; ls('k', ''); mode = 'login'; loginMsg = msg || ''; cur = null; $('#ov').hidden = true; render(); }
+async function loadAll() {
+  mode = 'loading'; render();
+  try {
+    const r = await api('load');
+    for (const m of P.months) { if (!dirty[m]) { applyMonth(m, r.months[m]); vers[m] = r.months[m].ver || 0; } }
+    st.sk = cleanSk(r.sk); st.rules = (r.rules || []).map(cleanRule).filter(Boolean);
+    pub = r.pub; conf = r.conf; members = r.members || []; hist = r.hist || []; histOK = true; reqs = r.reqs || [];
+    mode = 'ready'; render(); setTimeout(openAt, 0);
+    if (hist[0] && !lastSnap) api('histGet', { id: hist[0].id }).then(x => { if (!lastSnap && x.data) lastSnap = x.data; }).catch(() => {});
+    P.months.forEach(m => { if (dirty[m]) flush(m); });
+  } catch (e) { if (e.code !== 'login') { mode = 'login'; loginMsg = errText(e); render(); } }
+}
+function openAt() { if (['day', 'cal'].includes(view)) jumpToday(); }
+(async () => {
+  if (!CFG.API_URL) { mode = 'config'; render(); return; }
+  K = ls('k') || ''; const exp = +(K.split('.')[0]) || 0;
+  if (K && exp > Date.now() + 60000) await loadAll(); else { mode = 'login'; render(); }
+})();
+}
+
+</script>
+</body></html>
