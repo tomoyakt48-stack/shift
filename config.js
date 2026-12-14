@@ -1,7 +1,7 @@
 // ここの2つを書きかえます（手順書の⑤）
 window.SHIFT_CONFIG = {
-  // Apps Script の「ウェブアプリのURL」（https://script.google.com/macros/s/……/exec）
-  API_URL: '',
-  // LINE Developers の LIFF ID（例：2001234567-AbCdEfGh）
+  // Apps Script の「ウェブアプリのURL」
+  API_URL: 'https://script.google.com/macros/s/AKfycbzGtwjCM_7Z7H7n7RF1kTxRSL5rkf3e6zJRA-8vzeE0h40IdqcvyUU33646hKqiX08/exec',
+  // LINE Developers の LIFF ID（③のあとで入れる）
   LIFF_ID: '',
 };
